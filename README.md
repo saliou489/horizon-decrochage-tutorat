@@ -4,8 +4,28 @@ Projet individuel — Institut Supérieur Horizon, filière Expert IA & LLM.
 **Anticiper le décrochage et mesurer l'effet du tutorat** : nettoyage de données, analyse de survie, inférence causale, assistant LLM.
 
 - Auteur : Saliou (GitHub : saliou489)
-- Période : 13 → 27 novembre 2026 (rendu le 27/11 à 18 h)
+- Période : du 16 au 29 novembre 2026 (rendu reporté au dimanche 29/11 à 18 h)
+- À lire en premier : la [note de synthèse](docs/note_de_synthese.pdf) (2 pages) et le [rapport technique](docs/rapport_technique.pdf) (19 pages).
 - Cahier des charges : `docs/cahier_des_charges.pdf`
+
+## Livrables
+
+| Livrable | Où le trouver |
+|---|---|
+| L1 — Dépôt GitHub | ce dépôt |
+| L2 — Journal de nettoyage | [`docs/journal_nettoyage.md`](docs/journal_nettoyage.md) |
+| L3 — Rapport technique | [`docs/rapport_technique.pdf`](docs/rapport_technique.pdf) |
+| L4 — Note de synthèse | [`docs/note_de_synthese.pdf`](docs/note_de_synthese.pdf) |
+| L5 — Tableau de bord | [`app/app.py`](app/app.py) (voir « Tableau de bord ») ; vidéo de démonstration : à venir le 29/11 |
+| L6 — Dossier de gestion de projet | [`docs/gestion_projet/`](docs/gestion_projet/) ; dossier PDF et export du Kanban : à venir le 29/11 |
+| L7 — Support de soutenance | à venir le 29/11 |
+
+## Résultats en bref
+
+- En 30 semaines, 28,8 % des étudiants décrochent, surtout aux semaines 4 à 7 et 15-16.
+- Les facteurs les plus associés au décrochage sont l'emploi en parallèle des études (HR 1,77) et une note du bac basse (HR 0,84 par point). Pour prédire la cohorte 2025, le Cox (C-index 0,638) fait mieux que le gradient boosting (0,610).
+- Effet du tutorat commencé au plus tard en semaine 8 (photo de la semaine 8, pondération par score de propension) : le risque de décrocher d'ici la semaine 30 passe de 19,9 % à 13,0 %, soit −6,9 points (IC à 95 % : −9,6 à −4,0). Le résultat est stable dans les variantes (de −4,7 à −7,1 points), sous les hypothèses de la section 5 du rapport.
+- Un LLM rédige 54 fiches d'alerte à partir de chiffres vérifiés automatiquement ; un tableau de bord Streamlit local les présente en 4 pages.
 
 ## Structure
 
@@ -13,11 +33,11 @@ Projet individuel — Institut Supérieur Horizon, filière Expert IA & LLM.
 |---|---|
 | `data/raw/` | Fichiers bruts fournis (non modifiés) |
 | `data/processed/` | Tables nettoyées + `base_survie.csv` |
-| `src/` | Code Python (nettoyage, survie, causal, llm) |
+| `src/` | Code Python (audit, nettoyage, base de survie, survie, ML, causal, LLM, tableau de bord) |
 | `notebooks/` | `01_nettoyage` … `06_llm` |
 | `tests/` | Tests automatiques (pytest) |
 | `app/` | Tableau de bord |
-| `docs/` | Journal de nettoyage, rapport, note de synthèse, gestion de projet |
+| `docs/` | Journal de nettoyage, registre des décisions, rapport et note de synthèse (PDF), consignes, relectures, figures, gestion de projet |
 
 ## Installation et exécution
 
@@ -27,10 +47,11 @@ Prérequis : Python 3.12 ou plus (décision D-05). Toutes les commandes se lance
    - Windows : `py -m venv .venv` puis `.venv\Scripts\activate`
    - Linux / macOS : `python3 -m venv .venv` puis `source .venv/bin/activate`
 2. Installer les dépendances : `pip install -r requirements.txt`
-3. Tout relancer (nettoyage des 5 tables, `base_survie.csv` et `base_periode_personne.csv`, modèles de survie, effet du tutorat, entrées des fiches d'alerte) : `python run_all.py` (environ 4 min sur le PC de développement, PC au repos sur secteur : 224 à 239 s mesurés le 23/11 ; un premier lancement après une installation neuve peut être nettement plus long : 16 min 41 s mesurées par la relecture RV03 ; aucune clé d'API nécessaire)
-4. Lancer les tests : `pytest`
+3. Tout relancer (nettoyage des 5 tables, `base_survie.csv` et `base_periode_personne.csv`, modèles de survie, effet du tutorat, entrées des fiches d'alerte) : `python run_all.py` (environ 4 min sur le PC de développement, PC au repos sur secteur : 224 à 239 s mesurés le 23/11 ; un premier lancement après une installation neuve peut être nettement plus long : 16 min 41 s mesurées par la relecture RV03 ; sur un clone neuf sous Windows, le 28/11 : 322 s, soit 5 min 22 s ; aucune clé d'API nécessaire)
+4. Lancer les tests : `pytest` (291 tests)
 5. Exécuter un notebook de haut en bas et l'enregistrer avec ses sorties :
    `jupyter nbconvert --to notebook --execute --inplace notebooks/01_nettoyage.ipynb`
+6. Ouvrir le tableau de bord : `streamlit run app/app.py` (voir « Tableau de bord »)
 
 ## Données
 
@@ -75,7 +96,9 @@ Captures : `docs/figures/db_page1_risque.png` à `db_page4_apropos.png`.
 ## Limites connues
 
 - Seules les dépendances directes sont figées dans `requirements.txt` ; leurs dépendances indirectes ne le sont pas (décision D-44 : un verrouillage complet fait sous Windows ne s'installerait pas sous Linux).
-- Le projet a été testé sous Windows avec Python 3.14.3.
+- Testé sur un clone neuf sous Linux (Python 3.13, le 28/11) et sous Windows (Python 3.14.3, le 28/11).
+- Limites des résultats (données synthétiques, hypothèses causales, prédiction modeste) : section 7 du rapport technique.
+- L'équité du score entre groupes (tâche SV-05, priorité Could) n'a pas été mesurée : la tâche a été abandonnée au gel du 25/11.
 
 ## Déclaration d'usage d'assistants IA
 
@@ -84,7 +107,7 @@ Conformément au cahier des charges (§6.2), l'usage d'assistants IA est déclar
 | Outil | Usage |
 |---|---|
 | Claude Code (Anthropic) | Écriture du code, des tests et de la documentation technique, à partir de consignes écrites et versionnées dans `docs/consignes/`. Cadre de travail : `CLAUDE.md`. |
-| Claude, en conversation (Anthropic) | Rédaction et test des consignes, vérification des résultats, explication du code et des méthodes à l'étudiant, brouillons de documents (journal de bord, registre des risques, rapport) relus et corrigés par l'étudiant. |
+| Claude, en conversation (Anthropic) | Rédaction et test des consignes, vérification des résultats, explication du code et des méthodes à l'étudiant, brouillons des documents (rapport technique, note de synthèse, journal de bord, registre des risques, temps par tâche), relus, corrigés et validés par l'étudiant. |
 | Claude Code, session de relecture (Anthropic) | Relecture indépendante des consignes, du code, des tests et de la sécurité ; rapports dans `docs/revues/`. |
 | Gemini, API de Google (**composant du produit**) | Rédaction des fiches d'alerte destinées aux conseillers, à partir d'une liste fermée de champs sans donnée directement identifiante (entrées pseudonymisées, D-67 ; `src/llm.py`, `src/prompts/`) ; chaque fiche est contrôlée automatiquement et reste à vérifier par le conseiller. |
 
