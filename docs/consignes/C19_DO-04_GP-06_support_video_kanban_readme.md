@@ -1,14 +1,13 @@
-# Consigne C19 — DO-04 et GP-06 : support de soutenance, vidéo, export du Kanban, README complet (issues #27, #30, #31)
+# Consigne C19 — DO-04 : support de soutenance, vidéo, README complet (issues #27, #30)
 
 ## Emplacement du projet
 - Dossier du dépôt : `C:\Users\SERIGNE SALIOU SEYE\Projets\horizon-decrochage-tutorat` (chemin entre guillemets).
-- `git pull --rebase origin main`. Prérequis : le commit du pilotage `GP-06 : dossier de gestion de projet compilé en PDF` doit être présent. S'il manque, arrête-toi et signale-le.
+- `git pull --rebase origin main`. Prérequis : le commit du pilotage `GP-06 : dossier de gestion de projet compilé en PDF` doit être présent. Avec lui arrivent `docs/gestion_projet/dossier_gestion_projet.pdf` et l'export du Kanban, `docs/gestion_projet/kanban_export.csv`. S'il manque, arrête-toi et signale-le.
 
 ## Contexte
 - C'est la dernière consigne d'exécution avant la relecture finale R04. Le rendu est le dimanche 29/11 à 18 h, avec un objectif à 15 h.
 - Saliou a placé ces fichiers dans sa copie de travail :
   - `docs/support_soutenance.pdf` : export PDF du support de soutenance (L7). Facultatif : `docs/support_soutenance.pptx`.
-  - `docs/gestion_projet/kanban_export.csv` : export de la vue tableau du Kanban GitHub, avec le temps réel de chaque tâche (L6).
   - La vidéo de démonstration (L5), sous l'une de ces deux formes :
     - le fichier `docs/video_demo_tableau_de_bord.mp4`, s'il fait 50 Mo au plus ;
     - un lien, donné par Saliou dans son message de lancement.
@@ -19,15 +18,9 @@
    - S'il en manque un, demande-le à Saliou.
    - Si la vidéo dépasse 50 Mo, ne la commite pas : demande un lien à la place.
 2. Pour `docs/support_soutenance.pdf`, compte les pages : nombre de correspondances de `rb"/Type\s*/Page(?![s\w])"`. Il doit y en avoir 16, une par diapositive. Si le nombre diffère, signale-le sans bloquer.
-3. Pour `docs/gestion_projet/kanban_export.csv` :
-   - affiche la ligne d'en-tête et le nombre de lignes ;
-   - vérifie qu'une colonne porte le temps réel ;
-   - ne modifie pas le fichier ;
-   - si aucune colonne de temps réel n'existe, signale-le et continue.
-4. Commits, un par livrable :
+3. Commits, un par livrable :
    - `DO-04 : support de soutenance en PDF, 16 pages (#30)` ;
-   - `DO-04 : vidéo de démonstration du tableau de bord (#30)`, seulement si le fichier vidéo est commité ;
-   - `GP-06 : export du Kanban avec le temps réel de chaque tâche (#31)`.
+   - `DO-04 : vidéo de démonstration du tableau de bord (#30)`, seulement si le fichier vidéo est commité.
 
 ## Étape 2 — README complet
 Modifie seulement `README.md` :
