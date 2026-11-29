@@ -22,7 +22,7 @@
 
 ## 3. Tâches : prévu et réel
 
-Fin réelle = jour calendaire du dernier commit de la tâche. Temps réel : reconstitué le 28/11 (méthode et limites dans `temps_par_tache_brouillon.md`).
+Fin réelle = jour calendaire du dernier commit de la tâche. Temps réel : reconstitué le 28/11 (méthode et limites dans `temps_par_tache.md`).
 
 | ID | Tâche | Estimation (h) | Prévu (planning v3) | Fin réelle | Écart | Temps réel reconstitué (h) |
 |---|---|---:|---|---|---|---:|

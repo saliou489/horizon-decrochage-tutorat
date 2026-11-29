@@ -25,7 +25,7 @@
 
 Fin réelle = jour du dernier commit de la tâche pendant le sprint, corrections de relecture comprises (les retouches du 22/11 liées à d'autres tâches ne comptent pas).
 
-Temps réel : non relevé par tâche pendant le sprint 1 (action de la rétrospective). Créneaux prévus du 18 au 23/11 : 6 + 6 + 6 + 5 + 4 + 8 = 35 h, pour 30,5 h estimées ; ces créneaux ne mesurent pas le temps réellement passé (aucun commit le 21/11 après 0 h 12, journée du 22/11 bien plus chargée que ses 4 h prévues). **Correction du 28/11** : heures reconstituées avec Saliou, 6 + 6 + 6 + 0 + 10 + 8 = 36 h du 18 au 23/11 (21/11 sans travail, d'après D-45 ; 22/11 journée complète, environ 10 h), dont une partie est allée aux tâches du sprint 2 tirées en avance. Le temps réel de chaque tâche ci-dessous est reconstitué : heures du jour partagées entre les tâches du jour au prorata de leurs commits (méthode et limites dans `temps_par_tache_brouillon.md`).
+Temps réel : non relevé par tâche pendant le sprint 1 (action de la rétrospective). Créneaux prévus du 18 au 23/11 : 6 + 6 + 6 + 5 + 4 + 8 = 35 h, pour 30,5 h estimées ; ces créneaux ne mesurent pas le temps réellement passé (aucun commit le 21/11 après 0 h 12, journée du 22/11 bien plus chargée que ses 4 h prévues). **Correction du 28/11** : heures reconstituées avec Saliou, 6 + 6 + 6 + 0 + 10 + 8 = 36 h du 18 au 23/11 (21/11 sans travail, d'après D-45 ; 22/11 journée complète, environ 10 h), dont une partie est allée aux tâches du sprint 2 tirées en avance. Le temps réel de chaque tâche ci-dessous est reconstitué : heures du jour partagées entre les tâches du jour au prorata de leurs commits (méthode et limites dans `temps_par_tache.md`).
 
 | ID | Tâche | Estimation (h) | Prévu (planning v2) | Fin réelle | Écart | Temps réel reconstitué (h) |
 |---|---|---:|---|---|---|---:|
@@ -68,7 +68,7 @@ Données : `burndown_sprint1.csv` (heures estimées restantes à la fin de chaqu
 1. **Départ à plat (16 et 17/11)** : démarrage à J2 et peu de temps le 17/11 ; le Kanban et la planification formelle du sprint ne datent que du 18/11. Au soir du 17/11, il restait 30,5 h au lieu de 20,3.
 2. **Mercredi 18/11, la plus forte baisse (11 h)** : audit et nettoyage de deux tables dans la même journée, grâce à des consignes testées d'avance par un prototype (pas d'aller-retour à l'exécution).
 3. **Jeudi 19 et vendredi 20/11** : DA-06 et DA-07 ont été codées le 19/11, mais la relecture RV01 du soir même a trouvé des points à corriger (décisions D-42 à D-44, consigne C07), corrigés le 20/11 : un jour de décalage, en échange d'une base de survie vérifiée avant toute analyse.
-4. **Samedi 21/11** : seule DA-08, terminée à 0 h 12 ; aucun autre commit ce jour-là (*cause à préciser par Saliou*).
+4. **Samedi 21/11** : seule DA-08, terminée à 0 h 12 ; aucun autre commit ce jour-là : aucun travail (constat de D-45).
 5. **Dimanche 22/11** : SV-01, SV-02 et CA-01 (7 h d'estimation) le même jour, ainsi que des tâches du sprint 2 (CA-02, CA-03, SV-03, SV-04) : le sprint 2 a commencé avant la revue du sprint 1.
 6. **Lundi 23/11** : revue faite le jour du point d'étape avec l'enseignant ; le sprint 1 est clos 2 jours après la fin prévue au planning v2 et 4 jours après celle du cahier. Le retard de calendrier est déjà rattrapé : l'effet causal (jalon M3, prévu le 24/11) a été obtenu dans la nuit du 22 au 23/11.
 
@@ -83,7 +83,7 @@ Données : `burndown_sprint1.csv` (heures estimées restantes à la fin de chaqu
   - spécification causale conservée telle qu'elle a été figée avant le résultat (D-53 à D-62) ;
   - fiches d'alerte par l'API Gemini (D-65, D-66) ;
   - planning v3 (GP-05) : rendu toujours le vendredi 27/11 à 18 h, puis préparation de la soutenance du 30/11.
-- **Autres remarques de l'enseignant** : *à compléter par Saliou.*
+- **Autres remarques de l'enseignant** (point d'étape du 23/11, voir le journal de bord) : approche laissée à notre choix, LLM par API accepté, soutenance fixée au 30/11.
 
 ## 6. Rétrospective (gabarit de l'annexe C)
 

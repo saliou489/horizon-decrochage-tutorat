@@ -1,6 +1,6 @@
 # Sprint 2 — planification (GP-05)
 
-> **Brouillon** rédigé par la session de pilotage le 23/11/2026 (15 h), à valider par Saliou, en particulier les heures disponibles du mardi au vendredi et les réestimations.
+> Rédigé par la session de pilotage le 23/11/2026 (15 h) pour la planification du sprint 2 (GP-05), avec les heures disponibles et les réestimations données par Saliou.
 
 ## 1. Cadre
 

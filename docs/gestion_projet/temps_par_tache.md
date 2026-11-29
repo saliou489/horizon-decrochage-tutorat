@@ -1,6 +1,6 @@
 # Temps réel par tâche et analyse des écarts (GP-06)
 
-Temps reconstitué le 28/11 avec Saliou, faute de relevé quotidien, puis complété avec ses heures du 28 et du 29/11. Le Kanban (GitHub Projects) ne portait ni l'estimation ni le temps réel des tâches : ces deux colonnes ont été ajoutées à son export du 29/11 (`kanban_export.csv`) à partir de ce tableau, avec les trois cartes que le fichier exporté avait omises (DO-01 à DO-03).
+Temps reconstitué le 28/11 avec Saliou, faute de relevé quotidien, puis complété avec ses heures du 28 et du 29/11. Le Kanban (GitHub Projects) ne portait ni l'estimation ni le temps réel des tâches : ces deux colonnes ont été ajoutées à son export du 29/11 (`kanban_export.csv` ; export brut de GitHub : `Horizon - Kanban - View 1.tsv`) à partir de ce tableau, avec les trois cartes que le fichier exporté avait omises (DO-01 à DO-03).
 
 ## Méthode de reconstitution
 
