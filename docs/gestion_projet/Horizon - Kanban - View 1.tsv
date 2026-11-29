@@ -1,0 +1,29 @@
+Title	URL	Assignees	Status	Linked pull requests	Sub-issues progress
+SV-05 — Équité (genre, boursier) et effet du tutorat selon le statut de boursier	https://github.com/saliou489/horizon-decrochage-tutorat/issues/26		Backlog		
+DO-04 — Préparer le support de soutenance et enregistrer la vidéo de démonstration	https://github.com/saliou489/horizon-decrochage-tutorat/issues/30		À faire (sprint)		
+GP-06 — Compiler le dossier de gestion de projet ; revue et rétrospective finales	https://github.com/saliou489/horizon-decrochage-tutorat/issues/31		À faire (sprint)		
+GP-01 — Créer le dépôt GitHub, la structure de dossiers et l'environnement	https://github.com/saliou489/horizon-decrochage-tutorat/issues/1		Terminé		
+GP-02 — Créer le Kanban (GitHub Projects), saisir le backlog, fixer la limite WIP	https://github.com/saliou489/horizon-decrochage-tutorat/issues/2		Terminé		
+GP-03 — Planifier le sprint 1, initialiser le registre des risques et le journal de bord	https://github.com/saliou489/horizon-decrochage-tutorat/issues/3		Terminé		
+DA-01 — Audit qualité des 5 fichiers bruts : profilage, inventaire des anomalies	https://github.com/saliou489/horizon-decrochage-tutorat/issues/4		Terminé		
+DA-02 — Nettoyer « etudiants » : doublons, modalités, valeurs aberrantes, manquants	https://github.com/saliou489/horizon-decrochage-tutorat/issues/5		Terminé		
+DA-03 — Nettoyer « inscriptions » : dates, statuts, cohérence avec « etudiants »	https://github.com/saliou489/horizon-decrochage-tutorat/issues/6		Terminé		
+DA-04 — Nettoyer « activite_hebdo » et « tutorat » : doublons, bornes, incohérences temporelles	https://github.com/saliou489/horizon-decrochage-tutorat/issues/7		Terminé		
+DA-05 — Nettoyer et pseudonymiser « messages » (données personnelles, encodage)	https://github.com/saliou489/horizon-decrochage-tutorat/issues/8		Terminé		
+DA-06 — Rédiger le journal de nettoyage et écrire les tests automatiques (≥ 5)	https://github.com/saliou489/horizon-decrochage-tutorat/issues/9		Terminé		
+DA-07 — Construire T et E (règle des 4 semaines), base_survie.csv et format période-personne	https://github.com/saliou489/horizon-decrochage-tutorat/issues/10		Terminé		
+DA-08 — Analyse exploratoire : profils, taux de censure, distribution des durées	https://github.com/saliou489/horizon-decrochage-tutorat/issues/11		Terminé		
+SV-01 — Kaplan-Meier global et par sous-groupes, tests du log-rank, semaines critiques	https://github.com/saliou489/horizon-decrochage-tutorat/issues/12		Terminé		
+SV-02 — Modèle de Cox multivarié, vérification de la proportionnalité, interprétation	https://github.com/saliou489/horizon-decrochage-tutorat/issues/15		Terminé		
+CA-01 — Construire et justifier le DAG ; analyser le moment d'entrée en tutorat ; choisir l'approche anti-temps immortel	https://github.com/saliou489/horizon-decrochage-tutorat/issues/16		Terminé		
+CA-02 — Score de propension et contrôle du support commun	https://github.com/saliou489/horizon-decrochage-tutorat/issues/19		Terminé		
+CA-03 — Pondération IPTW (ou appariement) et tableau d'équilibre (SMD avant / après)	https://github.com/saliou489/horizon-decrochage-tutorat/issues/20		Terminé		
+SV-03 — Modèle ML de survie avec validation temporelle (cohorte 2024 → 2025)	https://github.com/saliou489/horizon-decrochage-tutorat/issues/17		Terminé		
+SV-04 — Comparer Cox / ML (C-index, Brier intégré, calibration) et expliquer le modèle	https://github.com/saliou489/horizon-decrochage-tutorat/issues/18		Terminé		
+CA-04 — Estimer l'effet : HR pondéré, KM pondérées, différence de RMST, IC par bootstrap	https://github.com/saliou489/horizon-decrochage-tutorat/issues/21		Terminé		
+CA-05 — Sensibilité : E-value, spécification alternative, règle des 3 et 5 semaines	https://github.com/saliou489/horizon-decrochage-tutorat/issues/22		Terminé		
+GP-04 — Revue et rétrospective du sprint 1, burndown, point d'étape avec l'enseignant	https://github.com/saliou489/horizon-decrochage-tutorat/issues/13		Terminé		
+LL-01 — Prompt et pipeline de génération des fiches d'alerte à partir des sorties du modèle	https://github.com/saliou489/horizon-decrochage-tutorat/issues/23		Terminé		
+GP-05 — Planifier le sprint 2 (réestimer, reprioriser le backlog)	https://github.com/saliou489/horizon-decrochage-tutorat/issues/14		Terminé		
+LL-02 — Évaluer 20 fiches (exactitude, ton, stigmatisation) et corriger le prompt	https://github.com/saliou489/horizon-decrochage-tutorat/issues/24		Terminé		
+DB-01 — Tableau de bord : liste à risque, courbe individuelle, fiche LLM, page tutorat	https://github.com/saliou489/horizon-decrochage-tutorat/issues/25		Terminé		
