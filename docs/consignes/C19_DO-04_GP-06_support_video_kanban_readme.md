@@ -17,9 +17,9 @@
 1. Vérifie que chaque fichier existe et fait moins de 50 Mo. Pour cela, utilise un `python -c` ponctuel, sans nouvelle bibliothèque.
    - S'il en manque un, demande-le à Saliou.
    - Si la vidéo dépasse 50 Mo, ne la commite pas : demande un lien à la place.
-2. Pour `docs/support_soutenance.pdf`, compte les pages : nombre de correspondances de `rb"/Type\s*/Page(?![s\w])"`. Il doit y en avoir 16, une par diapositive. Si le nombre diffère, signale-le sans bloquer.
+2. Pour `docs/support_soutenance.pdf`, compte les pages : nombre de correspondances de `rb"/Type\s*/Page(?![s\w])"`. Il doit y en avoir 13, une par diapositive (support ramené de 16 à 13 diapositives le 29/11 pour laisser place à une démonstration en direct). Si le nombre diffère, signale-le sans bloquer.
 3. Commits, un par livrable :
-   - `DO-04 : support de soutenance en PDF, 16 pages (#30)` ;
+   - `DO-04 : support de soutenance en PDF, 13 pages (#30)` ;
    - `DO-04 : vidéo de démonstration du tableau de bord (#30)`, seulement si le fichier vidéo est commité.
 
 ## Étape 2 — README complet
