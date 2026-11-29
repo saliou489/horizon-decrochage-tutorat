@@ -1,16 +1,16 @@
-# Temps réel par tâche — brouillon à valider (GP-06)
+# Temps réel par tâche et analyse des écarts (GP-06)
 
-Brouillon préparé par la session de pilotage le 28/11, à la demande de Saliou. **Chaque valeur est à vérifier et corriger par Saliou avant d'entrer dans le dossier L6.**
+Temps reconstitué le 28/11 avec Saliou, faute de relevé quotidien, puis complété avec ses heures du 28 et du 29/11. Ces valeurs sont aussi saisies sur les cartes du Kanban (export : `kanban_export.csv`).
 
 ## Méthode de reconstitution
 
-- Heures du jour : les créneaux annoncés au planning (à une heure près, selon Saliou), corrigés le 28/11 avec Saliou : 21/11 sans travail (constat de D-45), 22/11 journée complète (retenue à 10 h), 24/11 6 à 7 h (6,5 h), 25/11 3,5 h, 26/11 sans travail ; 16 et 17/11 non relevés et non comptés.
+- Heures du jour : les créneaux annoncés au planning (à une heure près, selon Saliou), corrigés le 28/11 avec Saliou : 21/11 sans travail (constat de D-45), 22/11 journée complète (retenue à 10 h), 24/11 6 à 7 h (6,5 h), 25/11 3,5 h, 26/11 sans travail ; 16 et 17/11 non relevés et non comptés. Les 28 et 29/11, Saliou a donné ses heures (de 11 h à 17 h, puis de 12 h à 17 h 30 environ) ; la répartition par tâche de ces deux jours suit le travail fait ce jour-là.
 - Répartition : les heures d'un jour sont partagées entre les tâches qui ont eu des commits ce jour-là, au prorata du nombre de commits (un commit qui cite deux tâches compte pour moitié à chacune). Un commit passé avant 4 h du matin est rattaché à la veille.
 - Limites : un nombre de commits ne mesure pas l'effort ; le temps sans commit (lecture, décisions, vérification) est réparti sur les tâches du jour ; les commits de la session de pilotage (consignes) comptent comme du temps de la tâche.
 
 ## Heures retenues par jour
 
-| Jour | Créneau annoncé | Heures retenues | Tâches du jour (commits) | À confirmer |
+| Jour | Créneau annoncé | Heures retenues | Tâches du jour (commits) | Note |
 |---|---|---|---|---|
 | 16/11 | — | ? | GP-01 | non relevé, et Saliou ne s'en souvient plus : non compté (seule GP-01 a des commits ce jour-là) |
 | 17/11 | — | ? | — | non relevé, peu de temps (journal) ; aucun commit, donc sans effet sur le temps par tâche |
@@ -24,7 +24,8 @@ Brouillon préparé par la session de pilotage le 28/11, à la demande de Saliou
 | 25/11 | 4,5 h | 3,5 h | DB-01, LL-02 | imprévus dès l'après-midi : créneau − 1 h, confirmé par Saliou |
 | 26/11 | 4 h | 0,0 h | — | imprévus : aucun travail |
 | 27/11 | 2,5 h | 0,5 h | GP-06 | imprévus ; le soir, replanification et captures |
-| 28/11 et 29/11 | — | à noter | DO-01 à DO-04, GP-06 | à remplir le 29/11 |
+| 28/11 | — | 6,0 h | DO-02 3,0 h, DO-03 1,0 h, DO-01 1,0 h, GP-06 1,0 h | heures données par Saliou ; répartition selon le travail du jour |
+| 29/11 | — | 5,5 h | DO-04 3,0 h, GP-06 2,0 h, DO-01 0,5 h | heures données par Saliou ; répartition selon le travail du jour |
 
 ## Temps par tâche
 
@@ -56,13 +57,13 @@ Brouillon préparé par la session de pilotage le 28/11, à la demande de Saliou
 | LL-02 | Évaluer 20 fiches (exactitude, ton, stigmatisation) et corriger le prompt | 1,0 | 7,0 | +6,0 | 23/11, 24/11, 25/11 |
 | DB-01 | Tableau de bord : liste à risque, courbe individuelle, fiche LLM, page tutorat | 3,0 | 2,7 | −0,3 | 24/11, 25/11 |
 | SV-05 | Équité (genre, boursier) et effet du tutorat selon le statut de boursier | 1,5 | 0 | — | abandonnée au gel du 25/11 |
-| DO-01 | README complet, reproductibilité de bout en bout, nettoyage du dépôt | 1,5 | 1,0 h jusqu'ici, à compléter le 29/11 | — | en cours |
-| DO-02 | Rédiger le rapport technique (rédaction continue dès J6) | 4,0 | à compléter le 29/11 | — | en cours |
-| DO-03 | Rédiger la note de synthèse de 2 pages, avec le lien du dépôt GitHub | 1,5 | à compléter le 29/11 | — | en cours |
-| DO-04 | Préparer le support de soutenance et enregistrer la vidéo de démonstration | 2,0 | à compléter le 29/11 | — | en cours |
-| GP-06 | Compiler le dossier de gestion de projet ; revue et rétrospective finales | 1,5 | 0,5 h jusqu'ici, à compléter le 29/11 | — | en cours |
+| DO-01 | README complet, reproductibilité de bout en bout, nettoyage du dépôt | 1,5 | 2,5 | +1,0 | 20/11, 28/11, 29/11 |
+| DO-02 | Rédiger le rapport technique (rédaction continue dès J6) | 4,0 | 3,0 | −1,0 | 28/11 |
+| DO-03 | Rédiger la note de synthèse de 2 pages, avec le lien du dépôt GitHub | 1,5 | 1,0 | −0,5 | 28/11 |
+| DO-04 | Préparer le support de soutenance et enregistrer la vidéo de démonstration | 2,0 | 3,0 | +1,0 | 29/11 |
+| GP-06 | Compiler le dossier de gestion de projet ; revue et rétrospective finales | 1,5 | 3,5 | +2,0 | 27/11, 28/11, 29/11 |
 
-Sur les 25 tâches terminées : 51,5 h estimées, 45,0 h reconstituées (87 % de l'estimation).
+Sur les 30 tâches terminées : 62,0 h estimées, 58,0 h reconstituées (94 % de l'estimation).
 
 GP-01 : le temps du 16/11 (création du dépôt) n'est pas compté, faute de relevé.
 
@@ -70,25 +71,26 @@ GP-01 : le temps du 16/11 (création du dépôt) n'est pas compté, faute de rel
 
 | Famille | Tâches terminées | Estimation (h) | Temps reconstitué (h) | Temps / estimation |
 |---|---|---|---|---|
-| Gestion de projet (GP) | 5 | 5,0 | 6,4 | 127 % |
+| Gestion de projet (GP) | 6 | 6,5 | 9,9 | 152 % |
 | Données et nettoyage (DA) | 8 | 19,0 | 13,4 | 70 % |
 | Survie et ML (SV) | 4 | 10,0 | 5,1 | 51 % |
 | Causal (CA) | 5 | 11,0 | 5,1 | 46 % |
 | LLM (LL) | 2 | 3,5 | 12,4 | 355 % |
 | Tableau de bord (DB) | 1 | 3,0 | 2,7 | 89 % |
+| Documentation (DO) | 4 | 9,0 | 9,5 | 106 % |
 
-## Analyse des écarts (brouillon, à reprendre par Saliou)
+## Analyse des écarts
 
 - **Données, survie et causal** : environ 60 % du temps estimé. Les estimations du cahier supposent un étudiant qui code seul. Ici, la session d'exécution a écrit le code à partir de consignes testées avant par la session de pilotage ; le temps de Saliou est allé aux décisions (D-05 à D-64), aux vérifications et à la compréhension du code. Ce gain se paie plus tard : il faut du temps pour pouvoir expliquer chaque ligne en soutenance.
 - **LLM** : environ 3,5 fois l'estimation. Causes : le quota gratuit trop bas du premier modèle (changement de modèle, D-65), les refus et les pannes de l'API (attentes, reprises), la relecture de sécurité R03, et surtout deux versions du prompt avec deux notations humaines de 20 fiches (la version 2 a été décidée après la première notation, D-69). L'estimation ne prévoyait ni la dépendance à un service extérieur, ni une deuxième itération.
-- **Gestion de projet** : un peu au-dessus de l'estimation, à cause de la replanification après le démarrage tardif (D-02) et de la mise en place du cadre de travail avec les assistants IA (CLAUDE.md, consignes, registre des décisions).
+- **Gestion de projet** : environ 1,5 fois l'estimation. Causes : la replanification après le démarrage tardif (D-02), la mise en place du cadre de travail avec les assistants IA (CLAUDE.md, consignes, registre des décisions) et, en fin de projet, la reconstitution du temps et du journal faute de relevé quotidien.
 - **Tableau de bord** : proche de l'estimation.
-- **Bilan** : les estimations n'ont pas été le problème principal (87 % du temps estimé sur les tâches terminées). Le retard vient de la disponibilité : aucun travail le 21/11, puis environ 7 h de créneaux perdus du 25 au 27/11 à cause des imprévus, d'où le rendu repoussé au 29/11.
+- **Documentation** : proche de l'estimation au total, mais concentrée sur les deux derniers jours après les imprévus, avec un rapport à ramener de 28 à 19 pages et une vidéo à refaire (la fiche du LLM n'apparaissait pas dans la première prise).
+- **Bilan** : les estimations n'ont pas été le problème principal (94 % du temps estimé sur les 30 tâches terminées). Le retard vient de la disponibilité : aucun travail le 21/11, puis environ 7 h de créneaux perdus du 25 au 27/11 à cause des imprévus, d'où le rendu repoussé au 29/11.
 
-## Points à vérifier par Saliou
+## Limites de la reconstitution
 
-1. **22/11** : « toute la journée » est retenue à 10 h (premier commit à 15 h 24, après la discussion des décisions D-45 à D-51 ; dernier à 0 h 05). À changer si c'était plutôt 8 ou 12 h.
-2. **Valeurs par tâche** : elles suivent le nombre de commits, qui ne mesure pas l'effort (exemples : l'audit DA-01 à 0,5 h, le Cox SV-02 à 0,7 h). Une valeur qui te semble fausse peut être corrigée, à condition de reprendre les heures sur une autre tâche du même jour, pour garder le total du jour.
-3. **28 et 29/11** : noter les heures réelles chaque soir pour DO-01 à DO-04 et GP-06.
-4. **Kanban** : reporter le temps réel sur chaque carte avant l'export (le §12.1 du cahier demande le temps réel de chaque tâche dans l'export de l'outil).
+- Du 18 au 27/11, un nombre de commits ne mesure pas l'effort : l'audit DA-01 (0,5 h) ou le Cox SV-02 (0,7 h) sont sans doute sous-estimés, au profit d'autres tâches du même jour ; le total de chaque jour, lui, est juste à une heure près.
+- Le 16/11 (création du dépôt) et le 17/11 ne sont pas comptés, faute de relevé.
+- Le 22/11, « toute la journée » est retenue à 10 h.
 

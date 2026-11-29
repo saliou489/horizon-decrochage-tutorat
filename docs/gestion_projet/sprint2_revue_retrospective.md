@@ -1,6 +1,6 @@
 # Sprint 2 — revue, burndown et rétrospective (GP-06)
 
-> **Brouillon** rédigé par la session de pilotage le 28/11/2026 au soir, à relire et compléter par Saliou. À finaliser le 29/11, quand DO-04 et GP-06 seront terminées (lignes marquées « prévu »).
+> Rédigé par la session de pilotage les 28 et 29/11/2026, à partir du journal de bord, des commits et du Kanban.
 
 ## 1. Le sprint en bref
 
@@ -8,7 +8,7 @@
 |---|---|---|---|
 | Dates | ven. 20/11 → ven. 27/11 | dim. 22/11 (tâches tirées en avance) → ven. 27/11 | dim. 22/11 → dim. 29/11 (rendu reporté par le planning v4) |
 | Objectif | « Prédire, prouver, restituer » : ML de survie, effet causal du tutorat, fiches LLM, tableau de bord, rapport, note, support | idem | **atteint pour les Must et les Should** ; la tâche Could (SV-05) est abandonnée |
-| Tâches | 16 tâches, 33 h estimées | idem | 13 terminées au 28/11 ; 2 prévues le 29/11 (DO-04, GP-06) ; 1 abandonnée (SV-05) |
+| Tâches | 16 tâches, 33 h estimées | idem | 15 terminées ; 1 abandonnée (SV-05) |
 | Jalons | M3 effet causal le 24/11 ; gel des fonctionnalités le 25/11 ; rendu le 27/11 | idem | M3 le 23/11, un jour d'avance ; gel le 25/11 ; rendu le 29/11 |
 
 ## 2. Revue : ce qui a été livré
@@ -18,7 +18,7 @@
 - **Fiches d'alerte (LL-01, LL-02)** : 54 fiches pour les étudiants à risque d'au moins 40 % en semaine 8, rédigées par Gemini 3.5 Flash-Lite à partir de champs fermés, sans donnée directement identifiante ; chaque chiffre est vérifié automatiquement. La version 2 du prompt corrige presque tous les défauts mesurés sur la version 1 (par exemple : actions sans fait qui les appuie, 22 → 2 fiches). Relecture de sécurité RV03 avant le premier appel.
 - **Tableau de bord (DB-01)** : application Streamlit locale à 4 pages (étudiants à risque, fiche étudiant, effet du tutorat, à propos), calculs testés, aucun appel à l'API.
 - **Documents (DO-01 à DO-03)** : README final, rapport technique de 19 pages, note de synthèse de 2 pages avec le lien du dépôt en page 1. Reproductibilité vérifiée sur un clone neuf : 5 min 22 s sous Windows, 2 min sous Linux, 291 tests réussis, aucun fichier modifié par la relance.
-- **Prévu le 29/11** : support de soutenance et vidéo de démonstration (DO-04) ; dossier de gestion de projet en PDF et export du Kanban (GP-06) ; relecture finale R04.
+- **Livré le 29/11** : support de soutenance de 16 diapositives avec notes, et vidéo de démonstration sous-titrée (DO-04) ; dossier de gestion de projet en PDF (GP-06). La relecture finale (R04) et le dépôt final viennent juste après la compilation de ce dossier.
 
 ## 3. Tâches : prévu et réel
 
@@ -37,14 +37,14 @@ Fin réelle = jour calendaire du dernier commit de la tâche. Temps réel : reco
 | LL-02 | Évaluer 20 fiches, prompt v2 | 1 | mar. 24/11 | mer. 25/11 | +1 j | 7,0 |
 | DB-01 | Tableau de bord | 3 | mar. 24 → mer. 25/11 | mer. 25/11 | 0 | 2,7 |
 | SV-05 | Équité et effet selon la bourse (Could) | 1,5 | mer. 25/11 | abandonnée au gel du 25/11 | — | 0 |
-| DO-01 | README complet, test sur un clone neuf | 1,5 | ven. 27/11 | sam. 28/11 | +1 j | _à compléter (28/11)_ |
-| DO-02 | Rapport technique | 4 | mar. 24 → jeu. 26/11 | sam. 28/11 | +2 j | _à compléter (28/11)_ |
-| DO-03 | Note de synthèse | 1,5 | jeu. 26/11 | sam. 28/11 | +2 j | _à compléter (28/11)_ |
-| DO-04 | Support de soutenance, vidéo | 2 | jeu. 26/11 | dim. 29/11 (prévu) | +3 j | _à compléter (29/11)_ |
-| GP-06 | Dossier de gestion de projet, revue finale | 1,5 | ven. 27/11 | dim. 29/11 (prévu) | +2 j | _à compléter (29/11)_ |
+| DO-01 | README complet, test sur un clone neuf | 1,5 | ven. 27/11 | dim. 29/11 | +2 j | 2,5 |
+| DO-02 | Rapport technique | 4 | mar. 24 → jeu. 26/11 | sam. 28/11 | +2 j | 3,0 |
+| DO-03 | Note de synthèse | 1,5 | jeu. 26/11 | sam. 28/11 | +2 j | 1,0 |
+| DO-04 | Support de soutenance, vidéo | 2 | jeu. 26/11 | dim. 29/11 | +3 j | 3,0 |
+| GP-06 | Dossier de gestion de projet, revue finale | 1,5 | ven. 27/11 | dim. 29/11 | +2 j | 3,5 |
 | **Total** | | **33** | | | | |
 
-Sur les 10 tâches terminées dont le temps est connu : 21 h estimées, 23,3 h reconstituées. Les deux tâches LLM expliquent l'écart (12,4 h pour 3,5 h estimées) ; les tâches de modélisation, elles, ont pris moins de temps que prévu.
+Sur les 15 tâches terminées : 31,5 h estimées, 36,3 h reconstituées (115 %). Les deux tâches LLM expliquent l'essentiel de l'écart (12,4 h pour 3,5 h estimées) ; les tâches de modélisation, elles, ont pris moins de temps que prévu.
 
 ## 4. Burndown du sprint 2
 
@@ -62,7 +62,7 @@ Données : `burndown_sprint2.csv` (heures estimées restantes à la fin de chaqu
 | jeu. 26/11 | 5,5 | 10,5 | |
 | ven. 27/11 | 0 | 10,5 | |
 | sam. 28/11 | 0 | 3,5 | DO-01, DO-02, DO-03 |
-| dim. 29/11 | 0 | 0 (prévu) | DO-04, GP-06 (prévu) |
+| dim. 29/11 | 0 | 0 | DO-04, GP-06 |
 
 **Lecture des écarts :**
 1. **Dimanche 22/11, la plus forte baisse (12 h)** : cinq tâches du sprint 2 tirées en avance pendant la journée complète de rattrapage prévue par D-45 (modèles ML et chaîne causale), à partir de consignes testées d'avance.
@@ -70,7 +70,7 @@ Données : `burndown_sprint2.csv` (heures estimées restantes à la fin de chaqu
 3. **Mercredi 25/11** : LL-02 et DB-01 terminées. Au gel des fonctionnalités, SV-05 (Could) sort du périmètre (−1,5 h), comme le prévoyait l'ordre de coupe. Le réel rejoint la ligne idéale (10,5 h contre 11).
 4. **Jeudi 26 et vendredi 27/11, ligne plate** : imprévus, aucun travail, sauf la replanification du 27/11 au soir. À la fin prévue du sprint, il reste 10,5 h, soit les cinq tâches de documentation et de gestion de projet.
 5. **Samedi 28/11** : DO-01, DO-02 et DO-03 terminées le même jour (7 h d'estimation).
-6. **Dimanche 29/11 (prévu)** : DO-04 et GP-06, relecture R04, dépôt final avant 15 h.
+6. **Dimanche 29/11** : DO-04 et GP-06 terminées ; restent la relecture finale R04 et le dépôt final avant 18 h.
 
 **Leçon** : la ligne idéale ne gardait aucune marge, et la rédaction était placée en fin de sprint. Quand les imprévus sont arrivés, c'est elle qui a pris tout le retard.
 
@@ -83,4 +83,3 @@ Données : `burndown_sprint2.csv` (heures estimées restantes à la fin de chaqu
 | Les contrôles automatiques avant de valider un résultat : nombres des fiches LLM, pages et lien des PDF, test sur un clone neuf. | | Noter le temps passé sur la carte Kanban au moment de la passer à Terminé. | Relecture R04 et dépôt final avant 15 h (29/11). |
 | La relecture de sécurité (RV03) avant le premier appel à une API externe. | | Prévoir, pour toute dépendance à un service externe, un temps de reprise dans l'estimation. | Répétition chronométrée de la soutenance (29/11 au soir). |
 
-**Autres remarques de Saliou** : _à compléter._
