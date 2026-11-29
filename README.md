@@ -16,9 +16,9 @@ Projet individuel — Institut Supérieur Horizon, filière Expert IA & LLM.
 | L2 — Journal de nettoyage | [`docs/journal_nettoyage.md`](docs/journal_nettoyage.md) |
 | L3 — Rapport technique | [`docs/rapport_technique.pdf`](docs/rapport_technique.pdf) |
 | L4 — Note de synthèse | [`docs/note_de_synthese.pdf`](docs/note_de_synthese.pdf) |
-| L5 — Tableau de bord | [`app/app.py`](app/app.py) (voir « Tableau de bord ») ; vidéo de démonstration : à venir le 29/11 |
-| L6 — Dossier de gestion de projet | [`docs/gestion_projet/`](docs/gestion_projet/) ; dossier PDF et export du Kanban : à venir le 29/11 |
-| L7 — Support de soutenance | à venir le 29/11 |
+| L5 — Tableau de bord | [`app/app.py`](app/app.py) (voir « Tableau de bord ») ; [vidéo de démonstration](docs/video_demo_tableau_de_bord.mp4) |
+| L6 — Dossier de gestion de projet | [`docs/gestion_projet/`](docs/gestion_projet/) ; [dossier](docs/gestion_projet/dossier_gestion_projet.pdf) ; [export du Kanban](docs/gestion_projet/kanban_export.csv) |
+| L7 — Support de soutenance | [`docs/support_soutenance.pdf`](docs/support_soutenance.pdf) ; [version PowerPoint](docs/support_soutenance.pptx) |
 
 ## Résultats en bref
 
@@ -47,7 +47,7 @@ Prérequis : Python 3.12 ou plus (décision D-05). Toutes les commandes se lance
    - Windows : `py -m venv .venv` puis `.venv\Scripts\activate`
    - Linux / macOS : `python3 -m venv .venv` puis `source .venv/bin/activate`
 2. Installer les dépendances : `pip install -r requirements.txt`
-3. Tout relancer (nettoyage des 5 tables, `base_survie.csv` et `base_periode_personne.csv`, modèles de survie, effet du tutorat, entrées des fiches d'alerte) : `python run_all.py` (environ 4 min sur le PC de développement, PC au repos sur secteur : 224 à 239 s mesurés le 23/11 ; un premier lancement après une installation neuve peut être nettement plus long : 16 min 41 s mesurées par la relecture RV03 ; sur un clone neuf sous Windows, le 28/11 : 322 s, soit 5 min 22 s ; aucune clé d'API nécessaire)
+3. Tout relancer (nettoyage des 5 tables, `base_survie.csv` et `base_periode_personne.csv`, modèles de survie, effet du tutorat, entrées des fiches d'alerte) : `python run_all.py` (environ 4 min sur le PC de développement ; sur un clone neuf, le 28/11 : 5 min 22 s sous Windows et 2 min sous Linux ; aucune clé d'API nécessaire)
 4. Lancer les tests : `pytest` (291 tests)
 5. Exécuter un notebook de haut en bas et l'enregistrer avec ses sorties :
    `jupyter nbconvert --to notebook --execute --inplace notebooks/01_nettoyage.ipynb`
@@ -107,7 +107,7 @@ Conformément au cahier des charges (§6.2), l'usage d'assistants IA est déclar
 | Outil | Usage |
 |---|---|
 | Claude Code (Anthropic) | Écriture du code, des tests et de la documentation technique, à partir de consignes écrites et versionnées dans `docs/consignes/`. Cadre de travail : `CLAUDE.md`. |
-| Claude, en conversation (Anthropic) | Rédaction et test des consignes, vérification des résultats, explication du code et des méthodes à l'étudiant, brouillons des documents (rapport technique, note de synthèse, journal de bord, registre des risques, temps par tâche), relus, corrigés et validés par l'étudiant. |
+| Claude, en conversation (Anthropic) | Rédaction et test des consignes, vérification des résultats, explication du code et des méthodes à l'étudiant, brouillons des documents (rapport technique, note de synthèse, journal de bord, registre des risques, temps par tâche, support de soutenance, dossier de gestion de projet), relus, corrigés et validés par l'étudiant. |
 | Claude Code, session de relecture (Anthropic) | Relecture indépendante des consignes, du code, des tests et de la sécurité ; rapports dans `docs/revues/`. |
 | Gemini, API de Google (**composant du produit**) | Rédaction des fiches d'alerte destinées aux conseillers, à partir d'une liste fermée de champs sans donnée directement identifiante (entrées pseudonymisées, D-67 ; `src/llm.py`, `src/prompts/`) ; chaque fiche est contrôlée automatiquement et reste à vérifier par le conseiller. |
 
