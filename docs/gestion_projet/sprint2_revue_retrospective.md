@@ -18,7 +18,7 @@
 - **Fiches d'alerte (LL-01, LL-02)** : 54 fiches pour les étudiants à risque d'au moins 40 % en semaine 8, rédigées par Gemini 3.5 Flash-Lite à partir de champs fermés, sans donnée directement identifiante ; chaque chiffre est vérifié automatiquement. La version 2 du prompt corrige presque tous les défauts mesurés sur la version 1 (par exemple : actions sans fait qui les appuie, 22 → 2 fiches). Relecture de sécurité RV03 avant le premier appel.
 - **Tableau de bord (DB-01)** : application Streamlit locale à 4 pages (étudiants à risque, fiche étudiant, effet du tutorat, à propos), calculs testés, aucun appel à l'API.
 - **Documents (DO-01 à DO-03)** : README final, rapport technique de 19 pages, note de synthèse de 2 pages avec le lien du dépôt en page 1. Reproductibilité vérifiée sur un clone neuf : 5 min 22 s sous Windows, 2 min sous Linux, 291 tests réussis, aucun fichier modifié par la relance.
-- **Livré le 29/11** : support de soutenance de 16 diapositives avec notes, et vidéo de démonstration sous-titrée (DO-04) ; dossier de gestion de projet en PDF (GP-06). La relecture finale (R04) et le dépôt final viennent juste après la compilation de ce dossier.
+- **Livré le 29/11** : support de soutenance de 13 diapositives avec notes, qui laisse 3 minutes de démonstration en direct, et vidéo de démonstration sous-titrée (DO-04) ; dossier de gestion de projet en PDF (GP-06). La relecture finale (R04) et le dépôt final viennent juste après la compilation de ce dossier.
 
 ## 3. Tâches : prévu et réel
 
