@@ -1,14 +1,16 @@
 # R04 — Relecture finale avant le rendu (dimanche 29/11)
 
-Suis `docs/consignes/R00_mission_relecteur.md`. Prérequis : consigne C19 exécutée (commit `DO-01 : README complet pour le rendu…`).
+Suis `docs/consignes/R00_mission_relecteur.md`. Prérequis : le commit `GP-06 : dossier de gestion de projet compilé en PDF…` est sur `main`.
+
+**Mis à jour le 29/11 à 16 h 10 (session de pilotage)** : pour gagner du temps, tu peux démarrer pendant que la session d'exécution fait C19. Traite d'abord les questions 2 à 7, puis la question 1 en dernier, après un `git pull --rebase origin main`, quand le commit C19 (`DO-01 : README complet pour le rendu…`) est arrivé. S'il n'est pas arrivé à la fin de ton temps, écris-le dans le rapport.
 
 **Cadre propre à cette relecture**
-- **Temps limité** : 45 minutes au plus. Le rendu est à 18 h et les corrections doivent être poussées avant 15 h.
+- **Temps limité** : 45 minutes au plus. Le rendu est à 18 h et les corrections doivent être poussées avant 17 h 30.
 - **Priorités** : d'abord ce qui coûterait des points ou serait faux, ensuite le reste.
 - **Rien n'est modifié** : tu écris seulement ton rapport. Aucun appel à l'API ; si ton clone contient un `.env`, ne l'ouvre pas.
 
 ## Périmètre
-L'état du dépôt après C19 :
+L'état du dépôt après le commit GP-06, puis après C19 pour la question 1 :
 - `README.md` ;
 - `docs/` : rapport, note, support, dossier de gestion de projet, journal de nettoyage, décisions, revues ;
 - `tests/`, `run_all.py`, `data/raw_sha256.txt`.
@@ -53,5 +55,5 @@ Référentiel : cahier des charges (§12 livrables, §12.1 dossier de gestion de
 ## Livraison
 - Rapport `docs/revues/RV04_relecture_finale.md`, commit `RV04 : relecture finale avant le rendu`, push sur `main`.
 - Le verdict sépare :
-  - ce qui **doit** être corrigé avant 15 h (bloquant pour la note), avec la correction précise ;
+  - ce qui **doit** être corrigé avant 17 h 30 (bloquant pour la note), avec la correction précise ;
   - ce qui peut rester en l'état (non bloquant).
