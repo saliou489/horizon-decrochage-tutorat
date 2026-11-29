@@ -1,6 +1,6 @@
 # RV04 — Relecture finale avant le rendu (relecture du 29/11/2026, de 17 h 11 à 17 h 18)
 
-Demande : `docs/consignes/R04_relecture_finale.md`. Clone relu : commit `02c2c17` (GP-06 et la vidéo DO-04 compris). **Le commit C19 (`DO-01 : README complet pour le rendu…`) n'était pas arrivé à 17 h 16** : la question 1 porte donc sur l'état actuel, à revérifier dès son arrivée.
+Demande : `docs/consignes/R04_relecture_finale.md`. Clone relu : commit `02c2c17` (GP-06 et la vidéo DO-04 compris), puis **`d8b92df` (C19, arrivé à 17 h 21) pour la question 1**, revérifiée à 17 h 21 (complément en fin de rapport).
 Les PDF ont été lus avec `pypdf`, installé hors du dépôt. Aucun appel à l'API, et aucun `.env` dans le clone.
 
 ## Résumé
@@ -12,10 +12,11 @@ Le fond est prêt :
 - les **291 tests** passent, et aucune décision n'est restée « proposée ».
 
 **À corriger avant 17 h 30 :**
-- RV04-01 : textes provisoires et renvois cassés dans le **dossier de gestion de projet**, visibles dans le PDF ;
-- RV04-02 : **support de soutenance (L7)** absent et README qui annonce encore la vidéo et le support « à venir » (C19 en cours).
+- RV04-01 : textes provisoires et renvois cassés dans le **dossier de gestion de projet**, visibles dans le PDF. Toujours présents à 17 h 21.
 
-**Constats : 🔴 1 (conditionnel : résolu si C19 arrive) · 🟠 1 · 🟡 1.**
+**Levé à 17 h 21 :** RV04-02. C19 a apporté le support (PDF de 13 pages et PPTX) et le README complet ; les 12 liens locaux existent.
+
+**Constats : 🔴 0 (RV04-02 levé) · 🟠 1 · 🟡 1.**
 
 ## Constats
 
@@ -37,7 +38,7 @@ Le fond est prêt :
   5. remplacer `temps_par_tache_brouillon.md` par `temps_par_tache.md` dans les 3 fichiers ;
   6. recompiler le PDF et contrôler que le texte extrait ne contient plus « à compléter », « à préciser » ni « brouillon.md ».
 
-### RV04-02 🔴 (conditionnel) Livrable L7 absent et README encore « à venir » à 17 h 16
+### RV04-02 ✅ levé à 17 h 21 (était 🔴 conditionnel) Livrable L7 absent et README encore « à venir » à 17 h 16
 - Où : `README.md:19` (L5 : « vidéo de démonstration : à venir le 29/11 ») et `README.md:21` (L7 : « à venir le 29/11 ») ; dossier `docs/`.
 - Preuve : aucun support PDF ou PPTX dans le dépôt (`ls docs/*.pdf docs/*.pptx` → seulement le rapport, la note et le cahier des charges). La vidéo `docs/video_demo_tableau_de_bord.mp4` (4,0 Mo) est bien arrivée, mais le README ne pointe pas encore vers elle.
 - Impact : bloquant si rien n'est poussé avant 18 h, puisqu'un livrable du cahier (§12) manquerait. C'est l'objet de C19, en cours.
@@ -99,7 +100,17 @@ Le fond est prêt :
 - Aucun secret n'est suivi par git, les messages sont pseudonymisés et `data/raw/` est intact.
 - Le registre des décisions est sans décision en attente, et les heures concordent.
 
+## Complément : question 1 après C19 (17 h 21, commit `d8b92df`)
+- **L1 à L7, tous présents** :
+  - rapport : 19 pages ;
+  - note : 2 pages, avec le lien du dépôt en page 1 ;
+  - support de soutenance : `docs/support_soutenance.pdf` (**13 pages**) et `.pptx` ;
+  - dossier de gestion de projet : PDF de 26 pages, plus l'export du Kanban (`kanban_export.csv` et l'export TSV « View 1 ») ;
+  - vidéo : `docs/video_demo_tableau_de_bord.mp4`, liée depuis L5.
+- **README** : 12 liens locaux, tous vers des fichiers existants ; plus aucun « à venir ».
+- RV04-01 est **toujours ouvert** à 17 h 21 : `journal_de_bord.md` contient encore 5 textes à corriger, et `sprint1_revue_retrospective.md` 3.
+
 ## Limites de la relecture
-- Temps limité (relecture de 17 h 11 à 17 h 18) : la question 1 est à revérifier quand C19 arrivera (support, liens du README).
+- Temps limité : relecture de 17 h 11 à 17 h 22, question 1 revérifiée à 17 h 21 après C19.
 - Le contenu du support et de la vidéo n'a pas été regardé. Les PDF ont été lus par extraction de texte, pas visuellement (mise en page non vérifiée).
 - `run_all.py` n'a pas été relancé, conformément à R04 (C18 l'a fait sur un clone neuf).
