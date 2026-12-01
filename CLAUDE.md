@@ -5,6 +5,13 @@
 > Si une consigne contredit l'un des deux premiers, ne choisis pas : arrête-toi et signale-le.
 > Ce fichier n'est modifié qu'à la demande de Saliou.
 
+## 0. Phase actuelle : évolutions après le rendu (depuis le 01/12/2026)
+
+- La version rendue et notée est le commit `2fc649f` du 29/11/2026 à 17 h 24, marqué par l'étiquette Git **`rendu-final`**. **`main` est gelée** : aucun commit et aucun push sur `main` (décision D-70).
+- Le travail continue sur la branche **`v2-tableau-de-bord`** : évolutions du tableau de bord pour le portfolio de Saliou. Dans tout ce fichier, « `main` » se lit comme cette branche : `git pull --rebase origin v2-tableau-de-bord`, puis push sur `origin v2-tableau-de-bord`.
+- Avant chaque commit, vérifier la branche courante (`git branch --show-current`). Une fusion vers `main` ne se fait que sur demande explicite de Saliou.
+- Nouvelles tâches : DB-02, DB-03… Les livrables du rendu (rapport, note de synthèse, dossier de gestion de projet, support, vidéo) ne sont pas modifiés : ils décrivent la version rendue.
+
 ## 1. Le projet en bref
 
 - Projet individuel de Saliou (GitHub `saliou489`), noté sur 20 — Institut Supérieur Horizon, filière Expert IA & LLM.
@@ -12,7 +19,7 @@
   1. **Prédictive** : quand un étudiant risque-t-il de décrocher, et quels facteurs y sont *associés* ? → analyse de survie.
   2. **Causale** : le tutorat *fait-il baisser* le décrochage ? → inférence causale. Deux pièges : le **biais de sélection** (on oriente vers le tutorat ceux qui vont déjà mal) et le **biais du temps immortel** (on ne peut être tutoré que si l'on est encore inscrit).
 - Données synthétiques « Horizon » : 5 000 étudiants, cohortes 2024 et 2025, suivis 30 semaines. L'enseignant connaît le vrai effet du tutorat : notre estimation sera comparée à la vérité.
-- Rendu : **vendredi 27/11/2026, 18 h**. Seul l'état du dépôt à 18 h est évalué ; −2 points par jour de retard.
+- Rendu : **vendredi 27/11/2026, 18 h**. Seul l'état du dépôt à 18 h est évalué ; −2 points par jour de retard. Rendu fait le 29/11 : voir §0.
 - Barème : causal 5 · nettoyage 4 · survie 4 · gestion de projet 3 · LLM & tableau de bord 2 · rapport & soutenance 2 · bonus Could +1.
 
 ## 2. Qui fait quoi
@@ -28,11 +35,11 @@ Dans ce fichier, « tu » désigne la session d'exécution. Une session lancée 
 
 ### Déroulé d'une consigne
 
-1. `git pull --rebase origin main`.
+1. `git pull --rebase origin v2-tableau-de-bord` (branche de travail, §0).
 2. Lire la consigne en entier (`docs/consignes/Cxx_<ID>_<sujet>.md`), puis les sections du cahier des charges qu'elle cite.
 3. Faire **uniquement** ce qu'elle demande : ne pas commencer la tâche suivante, ne pas retoucher du code hors périmètre.
 4. Exécuter le code concerné de bout en bout et lancer `pytest`.
-5. Commit(s) avec l'identifiant de tâche, `git pull --rebase origin main`, push sur `main`.
+5. Commit(s) avec l'identifiant de tâche, `git pull --rebase origin v2-tableau-de-bord`, push sur cette branche, jamais sur `main` (§0).
 6. Rendre compte au format du §10.
 
 ### Ce que tu ne tranches jamais seul
@@ -43,7 +50,7 @@ Si la consigne ne couvre pas un cas : décris-le dans `docs/decisions.md` (statu
 
 ## 3. Emplacements
 
-- Dépôt GitHub : https://github.com/saliou489/horizon-decrochage-tutorat (public, branche `main`).
+- Dépôt GitHub : https://github.com/saliou489/horizon-decrochage-tutorat (public ; `main` = version rendue, travail en cours sur `v2-tableau-de-bord`, §0).
 - Copie de travail sur le PC de Saliou (Windows) : `C:\Users\SERIGNE SALIOU SEYE\Projets\horizon-decrochage-tutorat` — hors OneDrive (la racine `C:\` n'est pas accessible en écriture sur ce PC). Le chemin contient des espaces (nom d'utilisateur) : dans toute commande shell, mettre les chemins entre guillemets.
 - Dossier de cours d'origine (cahier des charges et archive de l'enseignant) : `C:\Users\SERIGNE SALIOU SEYE\OneDrive\Documents\cours école BEM TECH\TROISIEME ANNEE\Semestre 5\Projet-3`. **Ne rien y écrire** : les fichiers utiles sont déjà copiés dans le dépôt.
 - Ne travaille **que** dans le dossier du dépôt.
@@ -162,7 +169,7 @@ Si la consigne ne couvre pas un cas : décris-le dans `docs/decisions.md` (statu
 
 ## 9. Git et traçabilité (l'historique est noté)
 
-- `git pull --rebase origin main` avant de commencer et avant chaque push. La session de pilotage n'écrit que dans `docs/consignes/`, `docs/planning.md`, `docs/decisions.md` (décisions validées par Saliou), `docs/gestion_projet/` (brouillons demandés par Saliou) et, à sa demande, ce fichier ; la session de relecture n'écrit que dans `docs/revues/` : pas de conflit attendu ailleurs.
+- `git pull --rebase origin v2-tableau-de-bord` (branche de travail, §0) avant de commencer et avant chaque push. La session de pilotage n'écrit que dans `docs/consignes/`, `docs/planning.md`, `docs/decisions.md` (décisions validées par Saliou), `docs/gestion_projet/` (brouillons demandés par Saliou) et, à sa demande, ce fichier ; la session de relecture n'écrit que dans `docs/revues/` : pas de conflit attendu ailleurs.
 - Message de commit : `<ID> : <description>` (ex. `DA-02 : nettoyage de la table etudiants`). Ajouter ` (#n)` si l'issue GitHub de la tâche existe. Pas de `closes #n` : c'est Saliou qui passe la carte à Terminé après vérification.
 - Petits commits fréquents, au moins un par tâche. Jamais de `push --force` ni de réécriture de l'historique.
 - Jamais commités : `.venv/`, `.env`, caches, fichiers de plus de 50 Mo.

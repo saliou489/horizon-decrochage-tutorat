@@ -548,3 +548,17 @@ Gabarit :
   3. Les fiches de la version 1 sont conservées pour la comparaison ; les mêmes 20 fiches (même tirage, `SEED`) sont notées en version 2 avec la même grille.
 - Statut : validée (Saliou, 24/11).
 - Texte de la version 2 (24/11) : `src/prompts/fiche_v2.md`, recopié de la consigne C16 (étape 3) ; validé par Saliou au lancement de C16, avec les trois choix qu'il contient : le tutorat dans la 2ᵉ phrase de la situation, avec des phrases imposées ; « entretien individuel » seulement en complément ; « informer sur les aides » appuyé par le facteur « non boursier ». Les entrées, les contrôles, le schéma et le modèle ne changent pas.
+
+## D-70 — Évolutions après le rendu : étiquette, branche et lot 1 (DB-02)
+- Date / tâche : 01/12/2026 — DB-02
+- Contexte : après la soutenance du 30/11, Saliou veut faire évoluer le tableau de bord pour son portfolio, sans toucher à la version notée.
+- Décision :
+  1. La version rendue (commit `2fc649f`, 29/11 à 17 h 24) reçoit l'étiquette Git `rendu-final`. `main` est gelée ; le travail se fait sur la branche `v2-tableau-de-bord` (CLAUDE.md §0). Fusion vers `main` seulement sur demande de Saliou.
+  2. Lot 1 (consigne C20) : page « Vue d'ensemble », filtre par filière, export CSV de la liste, courbe moyenne de la filière dans la fiche étudiant, recherche par identifiant. Aucun nouveau modèle ni nouveau calcul statistique : l'application continue de relire les résultats de `run_all.py`.
+  3. Le filtre par filière ne s'applique pas à la page « Effet du tutorat » : l'effet est estimé sur toute la photo de la semaine 8 ; un effet par filière serait une nouvelle analyse causale (hétérogénéité, F8), hors de ce lot.
+- Statut : validée (Saliou, 01/12).
+
+## D-71 — Direction du design du tableau de bord (lot 2)
+- Date / tâche : 01/12/2026 — DB-03
+- Décision : reprendre l'identité du support de soutenance (bleu nuit, fond crème, bleu pour les éléments principaux, orange pour les alertes ; polices Space Grotesk et Inter si Streamlit 1.67 le permet) ; menu avec icônes, cartes de chiffres clés, risque en barre de couleur, statut de tutorat en étiquette, graphiques au même style, bandeau « données synthétiques ». Couleurs vérifiées pour les daltoniens. Une maquette de la vue d'ensemble est validée par Saliou avant le code.
+- Statut : validée (Saliou, 01/12) pour la direction ; maquette à valider au lot 2.
