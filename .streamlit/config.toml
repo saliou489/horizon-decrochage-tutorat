@@ -1,0 +1,42 @@
+# Thème du tableau de bord (DB-03, D-71) : identité du support de soutenance.
+# Couleurs reprises de src/config.py (COULEURS_TABLEAU) ; clés vérifiées pour Streamlit 1.67.
+
+[client]
+# Pas de bouton « Deploy » : le tableau de bord est une démonstration locale.
+toolbarMode = "viewer"
+
+[theme]
+base = "light"
+primaryColor = "#1F5FAE"
+backgroundColor = "#F7F6F1"
+secondaryBackgroundColor = "#FFFFFF"
+textColor = "#14213D"
+linkColor = "#1F5FAE"
+borderColor = "#E6E2D8"
+dataframeBorderColor = "#E6E2D8"
+dataframeHeaderBackgroundColor = "#F7F6F1"
+showWidgetBorder = true
+baseRadius = "14px"
+buttonRadius = "10px"
+# Valeurs des chiffres clés un peu plus petites : 4 cartes tiennent sur une fenêtre de 1 000 px.
+metricValueFontSize = "1.6rem"
+# Polices chargées depuis Google Fonts (sans empattement du système si le réseau manque).
+font = "Inter:https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+headingFont = "Space Grotesk:https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&display=swap"
+# Badges et encadrés : orange alerte et bleu principal de la maquette.
+orangeColor = "#C2410C"
+orangeBackgroundColor = "#FBEAE0"
+orangeTextColor = "#8A3A12"
+blueColor = "#1F5FAE"
+blueBackgroundColor = "#E6EEF8"
+blueTextColor = "#14213D"
+grayBackgroundColor = "#EEECE6"
+grayTextColor = "#3E4452"
+
+[theme.sidebar]
+# Barre latérale bleu nuit, texte clair.
+backgroundColor = "#14213D"
+secondaryBackgroundColor = "#22314F"
+textColor = "#E9ECF2"
+primaryColor = "#7FA8E0"
+borderColor = "#2C3B5A"

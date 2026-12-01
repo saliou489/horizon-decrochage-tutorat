@@ -6,7 +6,7 @@ fichiers bruts telles que décrites dans data/raw/LISEZMOI.md.
 Aucun autre module ne doit contenir de chemin absolu ni de « nombre magique ».
 
 Tâches couvertes : GP-01 (configuration), DA-01 (valeurs attendues pour l'audit), puis les
-paramètres des tâches suivantes, dont DB-01 et DB-02 (tableau de bord).
+paramètres des tâches suivantes, dont DB-01, DB-02 et DB-03 (tableau de bord).
 """
 
 from pathlib import Path
@@ -811,3 +811,46 @@ COLONNES_CSV_EXPORT = {
     "tutorat": "tutorat",
     "fiche": "fiche LLM",
 }
+
+# ---------------------------------------------------------------------------
+# Tableau de bord, design du lot 2 (DB-03, D-71, D-72)
+# ---------------------------------------------------------------------------
+
+# Couleurs de la maquette validée (identité du support de soutenance). La paire bleu / orange
+# est lisible par les daltoniens ; une seconde différence (trait, étiquette) l'accompagne
+# toujours, pour que la couleur ne soit jamais le seul repère.
+COULEURS_TABLEAU = {
+    "bleu_nuit": "#14213D",       # texte principal, barre latérale, cartes sombres
+    "creme": "#F7F6F1",           # fond de page
+    "carte": "#FFFFFF",
+    "bordure": "#E6E2D8",
+    "bleu": "#1F5FAE",            # éléments principaux, tutorés, promotion
+    "bleu_clair": "#E6EEF8",
+    "orange": "#C2410C",          # risque, non-tutorés, étudiant
+    "orange_clair": "#FBEAE0",    # badge, semaines critiques
+    "orange_texte": "#8A3A12",
+    "barre_risque_fond": "#F6E6DC",
+    "texte_secondaire": "#5B6170",
+    "texte_barre_laterale": "#E9ECF2",
+    "texte_barre_laterale_doux": "#B8C0D0",
+    "neutre_fond": "#EEECE6",
+    "neutre_texte": "#3E4452",
+    "grille": "#ECE8DF",
+}
+# Figures : taille minimale du texte (en points).
+TAILLE_TEXTE_FIGURES = 11
+# Icônes Material du menu (Streamlit 1.67).
+ICONES_PAGES = {
+    "Vue d'ensemble": ":material/space_dashboard:",
+    "Étudiants à risque": ":material/warning:",
+    "Fiche étudiant": ":material/person:",
+    "Effet du tutorat": ":material/trending_up:",
+    "À propos": ":material/info:",
+}
+BADGE_DONNEES = "Données synthétiques"
+# Page de l'effet : titre en question, et petite ligne de réponse tirée de l'IC.
+TITRE_PAGE_EFFET = "Le tutorat fonctionne-t-il ?"
+REPONSE_EFFET_OUI = "Oui, d'après nos données"
+REPONSE_EFFET_PRUDENTE = "Pas d'effet démontré"
+# Facteur de comparaison de l'E-value : l'emploi en parallèle, le plus fort facteur du Cox 2024.
+VARIABLE_HR_EMPLOI = "emploi_parallele=Oui"
