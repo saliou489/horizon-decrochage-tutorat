@@ -93,6 +93,17 @@ Dans la barre latérale : la semaine L (1 à 29, 8 par défaut) et le seuil de r
 
 Captures : `docs/figures/db_page1_risque.png` à `db_page4_apropos.png`.
 
+## Évolutions après le rendu (branche `v2-tableau-de-bord`)
+
+La version rendue et notée est l'étiquette Git [`rendu-final`](https://github.com/saliou489/horizon-decrochage-tutorat/tree/rendu-final) (état du dépôt au 29/11/2026 à 17 h 24). La branche `v2-tableau-de-bord` fait évoluer le tableau de bord, sans nouveau modèle ni nouveau calcul statistique : il relit toujours les résultats de `run_all.py` (décision D-70). Ce premier lot (DB-02) ajoute :
+1. un **filtre par filière** dans la barre latérale : un filtre d'affichage, qui ne change aucun risque, appliqué à la vue d'ensemble, à la liste des étudiants à risque et au menu de la fiche étudiant, mais pas à l'effet du tutorat (estimé sur toute la promotion) ;
+2. une page **Vue d'ensemble**, ouverte par défaut : chiffres clés, part des étudiants signalés par filière, les 10 étudiants les plus à risque et un rappel de l'effet du tutorat ;
+3. un **export CSV** de la liste affichée des étudiants à risque (séparateur « ; », virgule décimale, UTF-8 avec BOM pour Excel en français ; ni genre ni région) ;
+4. la **courbe moyenne de la filière** de l'étudiant dans sa fiche, à côté de celle de la promotion ;
+5. une **recherche par identifiant** dans la fiche étudiant, avec un message clair si l'étudiant est de la cohorte 2024, n'est plus suivi ou est inconnu.
+
+Le tableau de bord compte désormais **5 pages** : Vue d'ensemble, Étudiants à risque, Fiche étudiant, Effet du tutorat, À propos.
+
 ## Limites connues
 
 - Seules les dépendances directes sont figées dans `requirements.txt` ; leurs dépendances indirectes ne le sont pas (décision D-44 : un verrouillage complet fait sous Windows ne s'installerait pas sous Linux).
