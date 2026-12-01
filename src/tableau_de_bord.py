@@ -234,17 +234,34 @@ def plus_a_risque(table, n=config.TAILLE_TOP_TABLEAU):
 # 3. Un étudiant
 # ===========================================================================
 
-def courbe_individuelle(donnees, id_etudiant):
-    """Semaines 1 à 30 : survie Cox de l'étudiant et moyenne des courbes Cox de la cohorte 2025.
+def courbe_moyenne_filiere(donnees, filiere):
+    """Moyenne, semaine par semaine, des courbes Cox des étudiants de la cohorte 2025 de cette
+    filière : le même calcul que la courbe de la promotion, sur une partie des étudiants (DB-02).
 
-    Sortie : DataFrame (semaine, survie_etudiant, survie_moyenne_cohorte).
+    Sortie : Series indexée par semaine (vide si aucun étudiant de la filière).
+    """
+    base = donnees["base"]
+    cohorte = base[config.VARIABLE_COHORTE].astype(int)
+    ids = base.loc[(cohorte == config.COHORTE_TEST) & (base["filiere"] == filiere), config.COLONNE_ID]
+    predictions = donnees["predictions"]
+    return predictions[predictions[config.COLONNE_ID].isin(ids)].groupby("semaine")["survie_cox"].mean()
+
+
+def courbe_individuelle(donnees, id_etudiant):
+    """Semaines 1 à 30 : survie Cox de l'étudiant, moyenne des courbes Cox de la cohorte 2025 et
+    moyenne des courbes Cox de sa filière (cohorte 2025 ; vide si la filière est manquante).
+
+    Sortie : DataFrame (semaine, survie_etudiant, survie_moyenne_cohorte, survie_moyenne_filiere).
     """
     predictions = donnees["predictions"]
     moyenne = predictions.groupby("semaine")["survie_cox"].mean()
     etudiant = predictions[predictions[config.COLONNE_ID] == id_etudiant].set_index("semaine")["survie_cox"]
+    filiere = profil(donnees, id_etudiant)["filiere"]
+    moyenne_filiere = courbe_moyenne_filiere(donnees, filiere) if isinstance(filiere, str) else pd.Series(dtype=float)
     semaines = list(range(1, config.N_SEMAINES + 1))
     return pd.DataFrame({"semaine": semaines, "survie_etudiant": etudiant.reindex(semaines).to_numpy(),
-                         "survie_moyenne_cohorte": moyenne.reindex(semaines).to_numpy()})
+                         "survie_moyenne_cohorte": moyenne.reindex(semaines).to_numpy(),
+                         "survie_moyenne_filiere": moyenne_filiere.reindex(semaines).to_numpy()})
 
 
 def profil(donnees, id_etudiant):

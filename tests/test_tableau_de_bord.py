@@ -216,6 +216,20 @@ def test_export_csv():
     assert tb.nom_fichier_export(8, 40) == "horizon_etudiants_a_risque_semaine8_seuil40.csv"
 
 
+def test_courbe_moyenne_filiere():
+    donnees = donnees_inventees()
+    # Droit en cohorte 2025 : A et C (Z est de 2024) ; S(8) = 0,9 et 0,5 ; S(30) = 0,81 et 0,25.
+    droit = tb.courbe_moyenne_filiere(donnees, "Droit")
+    assert droit.loc[8] == pytest.approx((0.9 + 0.5) / 2)
+    assert droit.loc[config.N_SEMAINES] == pytest.approx((0.81 + 0.25) / 2)
+    assert droit.between(0, 1).all() and droit.is_monotonic_decreasing
+    courbe = tb.courbe_individuelle(donnees, "C")
+    assert courbe["survie_moyenne_filiere"].tolist() == pytest.approx(droit.tolist())
+    assert tb.courbe_moyenne_filiere(donnees, "Communication").empty
+    donnees["base"].loc[donnees["base"]["id_etudiant"] == "B", "filiere"] = np.nan
+    assert tb.courbe_individuelle(donnees, "B")["survie_moyenne_filiere"].isna().all()
+
+
 def test_plus_a_risque():
     top = tb.plus_a_risque(table_filieres(), 3)
     assert top["id_etudiant"].tolist() == ["A", "B", "C"]  # B et C à égalité : par identifiant
@@ -284,6 +298,13 @@ def test_export_csv_semaine_8(table_semaine_8):
     relu = pd.read_csv(io.BytesIO(tb.export_csv(signales)), sep=";", decimal=",", encoding="utf-8-sig")
     assert len(relu) == 54 and relu["identifiant"].iloc[0] == "HZ26904"
     assert list(relu.columns) == list(config.COLONNES_CSV_EXPORT.values())
+
+
+def test_courbes_de_filiere_reelles(donnees_reelles):
+    for filiere in config.ORDRE_FILIERES_TABLEAU:
+        courbe = tb.courbe_moyenne_filiere(donnees_reelles, filiere)
+        assert courbe.index.tolist() == list(range(1, config.N_SEMAINES + 1)), filiere
+        assert courbe.between(0, 1).all() and courbe.is_monotonic_decreasing, filiere
 
 
 def test_filtre_ne_change_aucun_risque(table_semaine_8):

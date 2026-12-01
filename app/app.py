@@ -53,6 +53,7 @@ COLONNES_TABLE = {
 }
 COULEUR_ETUDIANT = "#C44E52"
 COULEUR_REFERENCE = "#4C72B0"
+COULEUR_FILIERE = "#55A868"
 
 
 # ===========================================================================
@@ -334,13 +335,17 @@ def afficher_activite(identifiant, semaine):
 
 
 def figure_survie(identifiant, semaine):
-    """Courbe de survie Cox de l'étudiant et courbe moyenne de la cohorte 2025."""
+    """Courbe de survie Cox de l'étudiant, courbe moyenne de la cohorte 2025 et celle de sa filière."""
     courbe = tb.courbe_individuelle(donnees(), identifiant)
-    figure, axe = plt.subplots(figsize=(6.5, 3.6))
+    filiere = tb.profil(donnees(), identifiant)["filiere"]
+    figure, axe = plt.subplots(figsize=(6.5, 4.2))
     axe.plot(courbe["semaine"], courbe["survie_etudiant"], color=COULEUR_ETUDIANT, linewidth=2.2,
              label="cet étudiant")
     axe.plot(courbe["semaine"], courbe["survie_moyenne_cohorte"], color=COULEUR_REFERENCE, linewidth=1.8,
              linestyle="--", label="moyenne de la cohorte 2025")
+    if courbe["survie_moyenne_filiere"].notna().any():
+        axe.plot(courbe["semaine"], courbe["survie_moyenne_filiere"], color=COULEUR_FILIERE, linewidth=1.8,
+                 linestyle="-.", label=f"moyenne de sa filière, {filiere} (cohorte 2025)")
     # La semaine L est dans la légende (une étiquette sur le graphique pourrait chevaucher une courbe).
     axe.axvline(semaine, color="grey", linestyle=":", linewidth=1.4, label=f"semaine {semaine} (photo)")
     axe.set_xlim(1, config.N_SEMAINES)
@@ -349,7 +354,8 @@ def figure_survie(identifiant, semaine):
     axe.set_xlabel("Semaine depuis la rentrée")
     axe.set_ylabel("Probabilité d'être encore inscrit")
     axe.grid(alpha=0.3)
-    axe.legend(loc="lower left")
+    # Légende sous le graphique, sur deux colonnes : elle ne chevauche aucune courbe.
+    axe.legend(loc="upper center", bbox_to_anchor=(0.5, -0.2), ncol=2, fontsize=8, frameon=False)
     figure.tight_layout()
     return figure
 
@@ -405,7 +411,9 @@ def page_fiche(semaine, seuil, filieres):
         st.pyplot(figure)
         plt.close(figure)
         st.caption("Lecture : semaine après semaine, la probabilité estimée que l'étudiant soit encore inscrit, "
-                   "d'après son profil de rentrée ; en pointillés, la moyenne de la cohorte 2025.")
+                   "d'après son profil de rentrée ; en tirets, la moyenne de la cohorte 2025 ; en tirets et "
+                   "points, la moyenne de sa filière. Courbes du modèle de Cox (moyennes de courbes prédites), "
+                   "pas des proportions observées.")
         afficher_fiche_llm(identifiant, semaine)
 
 
