@@ -51,6 +51,8 @@ COLONNES_TABLE = {
     "Tutorat": (185, "Situation du tutorat connue à la semaine L."),
     "Fiche LLM": (90, "Statut de la fiche d'entretien (semaine 8 seulement)."),
 }
+# Largeurs en pixels du tableau des étudiants les plus à risque (vue d'ensemble).
+LARGEURS_TOP = {"Identifiant": 90, "Filière": 110, "Risque Cox": 90, "Risque sem. suivante": 140, "Tutorat": 210}
 COULEUR_ETUDIANT = "#C44E52"
 COULEUR_REFERENCE = "#4C72B0"
 COULEUR_FILIERE = "#55A868"
@@ -206,18 +208,22 @@ def page_vue_ensemble(semaine, seuil, filieres):
     if table.empty:
         st.info("Aucun étudiant suivi pour ces réglages.")
         return
-    graphique, top = st.columns([5, 6], gap="large")
+    st.subheader("Part des étudiants signalés par filière")
+    graphique, lecture = st.columns([3, 2], gap="large")
     with graphique:
-        st.markdown("**Part des étudiants signalés par filière**")
         figure = figure_signales_filiere(tb.signales_par_filiere(table, seuil))
         st.pyplot(figure)
         plt.close(figure)
+    with lecture:
+        st.markdown("Chaque barre donne la part des étudiants suivis de la filière dont le risque Cox atteint "
+                    f"{seuil} %, avec les effectifs entre parenthèses.")
         st.caption("Les petits groupes donnent des pourcentages fragiles : lire aussi les effectifs. "
                    "La filière est associée au risque ; ce n'est pas une cause.")
-    with top:
-        st.markdown(f"**Les {config.TAILLE_TOP_TABLEAU} étudiants les plus à risque**")
-        st.dataframe(table_top(tb.plus_a_risque(table)), hide_index=True, width="stretch")
-        st.caption(f"Détail et fiche d'entretien : page {PAGE_FICHE}.")
+    st.subheader(f"Les {config.TAILLE_TOP_TABLEAU} étudiants les plus à risque")
+    st.dataframe(table_top(tb.plus_a_risque(table)), hide_index=True,
+                 column_config={nom: st.column_config.TextColumn(nom, width=largeur)
+                                for nom, largeur in LARGEURS_TOP.items()})
+    st.caption(f"Détail et fiche d'entretien : page {PAGE_FICHE}.")
     rappel_effet()
 
 
@@ -616,6 +622,8 @@ def page_a_propos():
         "- Le C-index est modeste : beaucoup d'étudiants signalés ne décrochent pas, et l'inverse.\n"
         "- Le risque restant baisse au fil des semaines : un même seuil signale de moins en moins d'étudiants.\n"
         "- Les fiches sont rédigées pour la semaine 8 seulement et restent à vérifier par le conseiller.\n"
+        "- Le filtre par filière est un filtre d'affichage : il choisit les étudiants montrés sans changer leur "
+        "risque, et l'effet du tutorat n'est pas filtré (il est estimé sur toute la promotion).\n"
         "- Données synthétiques : les résultats ne valent pas pour une vraie promotion.")
     st.subheader("Tout régénérer")
     st.code("python run_all.py", language="bash")

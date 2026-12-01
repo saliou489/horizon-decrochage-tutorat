@@ -371,6 +371,20 @@ def test_application_vue_ensemble_par_defaut_et_filtre(donnees_reelles):
     assert [m.value for m in application.metric][0] == "2 177"
 
 
+def test_application_les_5_pages_par_defaut(donnees_reelles):
+    from streamlit.testing.v1 import AppTest
+
+    application = AppTest.from_file(str(config.RACINE / "app" / "app.py"), default_timeout=120)
+    application.run()
+    assert not application.exception
+    for page in [config.PAGE_VUE_ENSEMBLE] + PAGES:
+        application.sidebar.radio(key="page").set_value(page).run()
+        assert not application.exception, page
+        assert application.title[0].value == page
+    application.sidebar.radio(key="page").set_value("Effet du tutorat").run()
+    assert "Le filtre par filière ne s'applique pas ici" in " ".join(i.value for i in application.info)
+
+
 def test_application_recherche_par_identifiant(donnees_reelles):
     from streamlit.testing.v1 import AppTest
 
