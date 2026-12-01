@@ -169,6 +169,50 @@ def filtrer_filieres(table, filieres):
 
 
 # ===========================================================================
+# 2 ter. Vue d'ensemble (DB-02)
+# ===========================================================================
+
+def signales(table, seuil):
+    """Étudiants dont le risque Cox atteint `seuil` (en %)."""
+    return table[table["risque_cox_pct"] >= seuil]
+
+
+def resume_vue_ensemble(table, seuil):
+    """Chiffres clés d'une table (déjà filtrée) pour un seuil en %.
+
+    Sortie : dictionnaire (suivis, signales, part_signales en %, risque_moyen_pct,
+    signales_sans_tutorat) ; part et moyenne valent None si la table est vide.
+    """
+    retenus = signales(table, seuil)
+    vide = len(table) == 0
+    return {
+        "suivis": len(table),
+        "signales": len(retenus),
+        "part_signales": None if vide else 100 * len(retenus) / len(table),
+        "risque_moyen_pct": None if vide else float(table["risque_cox_pct"].mean()),
+        "signales_sans_tutorat": int((retenus["tutorat"] == "aucun").sum()),
+    }
+
+
+def signales_par_filiere(table, seuil):
+    """Par filière présente dans la table : suivis, signalés et part des signalés (en %).
+
+    Tri par part décroissante, puis par nom de filière.
+    """
+    groupes = table.assign(signale=table["risque_cox_pct"] >= seuil).groupby("filiere")["signale"]
+    resultat = pd.DataFrame({"suivis": groupes.size(), "signales": groupes.sum().astype(int)}).reset_index()
+    resultat["part"] = 100 * resultat["signales"] / resultat["suivis"]
+    resultat = resultat.sort_values(["part", "filiere"], ascending=[False, True])
+    return resultat.reset_index(drop=True)
+
+
+def plus_a_risque(table, n=config.TAILLE_TOP_TABLEAU):
+    """Les n étudiants au risque Cox le plus élevé (à égalité, par identifiant)."""
+    triee = table.sort_values(["risque_cox_pct", "id_etudiant"], ascending=[False, True])
+    return triee.head(n).reset_index(drop=True)
+
+
+# ===========================================================================
 # 3. Un étudiant
 # ===========================================================================
 

@@ -165,6 +165,43 @@ def test_filtrer_filieres():
 
 
 # ---------------------------------------------------------------------------
+# DB-02 : vue d'ensemble
+# ---------------------------------------------------------------------------
+
+def table_filieres():
+    return pd.DataFrame({
+        "id_etudiant": ["A", "B", "C", "D", "E"],
+        "risque_cox_pct": [70.0, 45.0, 45.0, 20.0, 10.0],
+        "risque_semaine_suivante_pct": [3.0, 2.0, 1.0, 0.5, 0.2],
+        "tutorat": ["aucun", "en cours depuis la semaine 3", "aucun", "aucun", "aucun"],
+        "filiere": ["Droit", "Gestion", "Droit", "Droit", "Gestion"],
+    })
+
+
+def test_resume_vue_ensemble():
+    resume = tb.resume_vue_ensemble(table_filieres(), 40)
+    assert resume["suivis"] == 5 and resume["signales"] == 3
+    assert resume["part_signales"] == pytest.approx(60.0)
+    assert resume["risque_moyen_pct"] == pytest.approx(38.0)
+    assert resume["signales_sans_tutorat"] == 2
+    vide = tb.resume_vue_ensemble(table_filieres().iloc[0:0], 40)
+    assert vide["suivis"] == 0 and vide["part_signales"] is None and vide["risque_moyen_pct"] is None
+
+
+def test_signales_par_filiere():
+    resultat = tb.signales_par_filiere(table_filieres(), 40)
+    assert resultat["filiere"].tolist() == ["Droit", "Gestion"]  # tri par part décroissante
+    assert resultat["suivis"].tolist() == [3, 2] and resultat["signales"].tolist() == [2, 1]
+    assert resultat["part"].tolist() == pytest.approx([200 / 3, 50.0])
+
+
+def test_plus_a_risque():
+    top = tb.plus_a_risque(table_filieres(), 3)
+    assert top["id_etudiant"].tolist() == ["A", "B", "C"]  # B et C à égalité : par identifiant
+    assert len(tb.plus_a_risque(table_filieres())) == 5  # moins de lignes que la taille du top
+
+
+# ---------------------------------------------------------------------------
 # Invariants sur les fichiers produits par run_all.py
 # ---------------------------------------------------------------------------
 
@@ -199,6 +236,35 @@ def test_tables_de_chaque_semaine(donnees_reelles):
         assert "genre" not in textes and "région" not in textes, semaine
 
 
+@pytest.fixture(scope="module")
+def table_semaine_8(donnees_reelles):
+    return tb.ajouter_filiere(tb.table_a_risque(donnees_reelles, config.SEMAINE_FICHES), donnees_reelles["base"])
+
+
+def test_chiffres_de_reference_vue_ensemble(table_semaine_8):
+    seuil = config.SEUIL_DEFAUT_TABLEAU_PCT
+    resume = tb.resume_vue_ensemble(table_semaine_8, seuil)
+    assert resume["suivis"] == 2177 and resume["signales"] == 54 and resume["signales_sans_tutorat"] == 37
+    assert round(resume["risque_moyen_pct"], 1) == 17.8
+    par_filiere = tb.signales_par_filiere(table_semaine_8, seuil).set_index("filiere")
+    assert par_filiere["signales"].to_dict() == {"Informatique": 24, "Droit": 11, "Gestion": 10,
+                                                 "Génie civil": 7, "Communication": 2}
+    assert par_filiere["suivis"].to_dict() == {"Informatique": 616, "Droit": 363, "Gestion": 568,
+                                               "Génie civil": 302, "Communication": 328}
+    assert par_filiere["signales"].sum() == 54
+    assert set(table_semaine_8["filiere"]) <= set(config.ORDRE_FILIERES_TABLEAU)
+    top = tb.plus_a_risque(table_semaine_8)
+    assert len(top) == config.TAILLE_TOP_TABLEAU and top.iloc[0]["id_etudiant"] == "HZ26904"
+    assert round(top.iloc[0]["risque_cox_pct"], 1) == 71.0
+
+
+def test_filtre_ne_change_aucun_risque(table_semaine_8):
+    filtree = tb.filtrer_filieres(table_semaine_8, ["Informatique", "Droit"])
+    assert len(filtree) == 616 + 363
+    reference = table_semaine_8.set_index("id_etudiant")["risque_cox_pct"]
+    assert (filtree.set_index("id_etudiant")["risque_cox_pct"] == reference.loc[filtree["id_etudiant"]]).all()
+
+
 # ---------------------------------------------------------------------------
 # Démarrage de l'application (outil de test de Streamlit, sans navigateur)
 # ---------------------------------------------------------------------------
@@ -218,6 +284,23 @@ def test_application_chaque_page(donnees_reelles, semaine):
         application.sidebar.radio(key="page").set_value(page).run()
         assert not application.exception, (page, semaine, application.exception)
         assert application.title[0].value == page
+
+
+def test_application_vue_ensemble_par_defaut_et_filtre(donnees_reelles):
+    from streamlit.testing.v1 import AppTest
+
+    application = AppTest.from_file(str(config.RACINE / "app" / "app.py"), default_timeout=120)
+    application.run()
+    assert not application.exception
+    assert application.title[0].value == config.PAGE_VUE_ENSEMBLE  # première page, ouverte par défaut
+    valeurs = [m.value for m in application.metric]
+    assert valeurs[0] == "2 177" and valeurs[1].startswith("54 (") and valeurs[3] == "37"
+    application.sidebar.multiselect(key="filieres").set_value(["Informatique"]).run()
+    assert not application.exception
+    assert [m.value for m in application.metric][0] == "616"
+    assert "Filières : Informatique" in [c.value for c in application.caption]
+    application.sidebar.multiselect(key="filieres").set_value([]).run()  # vide = toutes
+    assert [m.value for m in application.metric][0] == "2 177"
 
 
 def test_fiche_etudiant_legende_tutorat_complete(donnees_reelles):

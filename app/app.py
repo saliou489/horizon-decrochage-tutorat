@@ -2,9 +2,10 @@
 
 Rôle du module : afficher, pour un conseiller pédagogique, les étudiants de la cohorte
 2025 à risque de décrocher à une semaine L choisie, la fiche d'un étudiant (risque, profil,
-facteurs, activité, courbe de survie, fiche LLM), l'effet estimé du tutorat et une page
-« À propos ». Rien n'est recalculé et l'API du LLM n'est jamais appelée : la logique est
-dans src/tableau_de_bord.py, qui relit les résultats de run_all.py (D-68).
+facteurs, activité, courbe de survie, fiche LLM), l'effet estimé du tutorat, une page
+« À propos » et, en premier, une page « Vue d'ensemble » (DB-02). Rien n'est recalculé et
+l'API du LLM n'est jamais appelée : la logique est dans src/tableau_de_bord.py, qui relit
+les résultats de run_all.py (D-68).
 Lancement depuis la racine du dépôt : streamlit run app/app.py
 
 Tâches couvertes : DB-01, DB-02.
@@ -37,7 +38,7 @@ PAGE_RISQUE = "Étudiants à risque"
 PAGE_FICHE = "Fiche étudiant"
 PAGE_EFFET = "Effet du tutorat"
 PAGE_A_PROPOS = "À propos"
-PAGES = [PAGE_RISQUE, PAGE_FICHE, PAGE_EFFET, PAGE_A_PROPOS]
+PAGES = [config.PAGE_VUE_ENSEMBLE, PAGE_RISQUE, PAGE_FICHE, PAGE_EFFET, PAGE_A_PROPOS]
 NOMS_ACTIVITE = {"connexions_plateforme": "Connexions à la plateforme", "devoirs_rendus": "Devoirs rendus",
                  "seances_manquees": "Séances manquées", "note_moyenne": "Note moyenne (sur 20)"}
 # Colonnes de la table de la page 1 : titre -> (largeur en pixels, infobulle).
@@ -138,6 +139,85 @@ def rappel_filieres(filieres):
     """Sous le titre d'une page filtrée : les filières actives, si toutes ne sont pas choisies."""
     if filieres and set(filieres) != set(config.ORDRE_FILIERES_TABLEAU):
         st.caption("Filières : " + ", ".join(filieres))
+
+
+# ===========================================================================
+# Page 0 — Vue d'ensemble (DB-02)
+# ===========================================================================
+
+def figure_signales_filiere(par_filiere):
+    """Barres horizontales : part des étudiants signalés par filière, de la plus haute à la plus basse.
+
+    Une seule couleur : la part est une grandeur, pas une identité.
+    """
+    figure, axe = plt.subplots(figsize=(6.5, 0.6 + 0.55 * len(par_filiere)))
+    positions = range(len(par_filiere))
+    parts = par_filiere["part"] / 100
+    axe.barh(positions, parts, color=COULEUR_REFERENCE, height=0.6)
+    for position, (part, nb, suivis) in enumerate(zip(parts, par_filiere["signales"], par_filiere["suivis"])):
+        axe.text(part, position, f"  {pct(100 * part)} ({entier(nb)} / {entier(suivis)})", va="center", fontsize=9)
+    axe.set_yticks(list(positions), par_filiere["filiere"])
+    axe.invert_yaxis()
+    # Place à droite pour l'étiquette de la barre la plus longue.
+    axe.set_xlim(0, max(parts.max() * 1.45, 0.01))
+    axe.xaxis.set_major_formatter(lambda valeur, _: pct(100 * valeur, 0))
+    axe.set_xlabel("Part des étudiants suivis qui sont signalés")
+    axe.grid(axis="x", alpha=0.3)
+    axe.set_axisbelow(True)
+    figure.tight_layout()
+    return figure
+
+
+def table_top(table):
+    """Table des étudiants les plus à risque, au même format que la page « Étudiants à risque »."""
+    return pd.DataFrame({
+        "Identifiant": table["id_etudiant"],
+        "Filière": table["filiere"],
+        "Risque Cox": table["risque_cox_pct"].map(pct),
+        "Risque sem. suivante": table["risque_semaine_suivante_pct"].map(lambda v: pct(v, 2)),
+        "Tutorat": table["tutorat"],
+    })
+
+
+def rappel_effet():
+    """Encadré : effet estimé du tutorat, chiffres lus dans les résultats (resume_effet)."""
+    diff = tb.resume_effet(donnees())["mesures"]["difference_risque"]
+    st.info(f"**Effet du tutorat.** Commencer le tutorat avant la fin de la semaine {config.SEMAINE_FICHES} : "
+            f"{nombre(100 * diff[0])} points de risque de décrochage à {config.N_SEMAINES} semaines (IC à 95 % : "
+            f"{intervalle(diff[1], diff[2], facteur=100)}). Estimation sur toute la promotion ; détail sur la page "
+            f"{PAGE_EFFET}.")
+
+
+def page_vue_ensemble(semaine, seuil, filieres):
+    """Chiffres clés, part des signalés par filière, étudiants les plus à risque, rappel de l'effet."""
+    st.title(config.PAGE_VUE_ENSEMBLE)
+    rappel_filieres(filieres)
+    table = table_filtree(semaine, filieres)
+    resume = tb.resume_vue_ensemble(table, seuil)
+    colonnes = st.columns(4)
+    colonnes[0].metric(f"Encore suivis après la semaine {semaine}", entier(resume["suivis"]))
+    part = "—" if resume["part_signales"] is None else pct(resume["part_signales"])
+    colonnes[1].metric(f"Signalés (risque ≥ {seuil} %)", f"{entier(resume['signales'])} ({part})",
+                       help="Nombre d'étudiants signalés et leur part parmi les étudiants suivis.")
+    colonnes[2].metric("Risque Cox moyen",
+                       "—" if resume["risque_moyen_pct"] is None else pct(resume["risque_moyen_pct"]))
+    colonnes[3].metric("Signalés sans tutorat", entier(resume["signales_sans_tutorat"]))
+    if table.empty:
+        st.info("Aucun étudiant suivi pour ces réglages.")
+        return
+    graphique, top = st.columns([5, 6], gap="large")
+    with graphique:
+        st.markdown("**Part des étudiants signalés par filière**")
+        figure = figure_signales_filiere(tb.signales_par_filiere(table, seuil))
+        st.pyplot(figure)
+        plt.close(figure)
+        st.caption("Les petits groupes donnent des pourcentages fragiles : lire aussi les effectifs. "
+                   "La filière est associée au risque ; ce n'est pas une cause.")
+    with top:
+        st.markdown(f"**Les {config.TAILLE_TOP_TABLEAU} étudiants les plus à risque**")
+        st.dataframe(table_top(tb.plus_a_risque(table)), hide_index=True, width="stretch")
+        st.caption(f"Détail et fiche d'entretien : page {PAGE_FICHE}.")
+    rappel_effet()
 
 
 # ===========================================================================
@@ -499,7 +579,9 @@ def page_a_propos():
 
 st.set_page_config(page_title="Horizon — décrochage et tutorat", layout="wide")
 page_choisie, semaine_choisie, seuil_choisi, filieres_choisies = barre_laterale()
-if page_choisie == PAGE_RISQUE:
+if page_choisie == config.PAGE_VUE_ENSEMBLE:
+    page_vue_ensemble(semaine_choisie, seuil_choisi, filieres_choisies)
+elif page_choisie == PAGE_RISQUE:
     page_risque(semaine_choisie, seuil_choisi, filieres_choisies)
 elif page_choisie == PAGE_FICHE:
     page_fiche(semaine_choisie, seuil_choisi, filieres_choisies)
