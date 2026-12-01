@@ -561,4 +561,10 @@ Gabarit :
 ## D-71 — Direction du design du tableau de bord (lot 2)
 - Date / tâche : 01/12/2026 — DB-03
 - Décision : reprendre l'identité du support de soutenance (bleu nuit, fond crème, bleu pour les éléments principaux, orange pour les alertes ; polices Space Grotesk et Inter si Streamlit 1.67 le permet) ; menu avec icônes, cartes de chiffres clés, risque en barre de couleur, statut de tutorat en étiquette, graphiques au même style, bandeau « données synthétiques ». Couleurs vérifiées pour les daltoniens. Une maquette de la vue d'ensemble est validée par Saliou avant le code.
-- Statut : validée (Saliou, 01/12) pour la direction ; maquette à valider au lot 2.
+- Statut : validée (Saliou, 01/12). Maquette validée le 01/12 à 12 h 12 : deux écrans, « Vue d'ensemble » et « Effet du tutorat » (canevas Design « Horizon — maquette du tableau de bord (lot 2) »), décrits dans la consigne C21.
+
+## D-72 — Vagues de risque : risque moyen de la semaine suivante, pas le nombre de signalés (lot 2)
+- Date / tâche : 01/12/2026 — DB-03
+- Constat (pilotage) : avec un seuil fixe sur le risque Cox d'ici la semaine 30, le nombre d'étudiants signalés baisse mécaniquement au fil des semaines (385 en semaine 1, 54 en semaine 8, 0 à partir de la semaine 18), parce qu'il reste de moins en moins de semaines pour décrocher. Tracé semaine par semaine, il ferait croire que la situation s'améliore.
+- Décision : le graphique « Vagues de risque au fil de l'année » trace, pour chaque semaine prédite (L + 1, de 2 à 30), la moyenne du risque de décrocher la semaine suivante (gradient boosting) chez les étudiants encore suivis ; les semaines critiques de la règle D-47 sont surlignées. Il montre les vraies vagues (semaines 5-6, pic de 2,7 % en semaine 16). Graphique d'affichage : aucun nouveau modèle.
+- Statut : validée (Saliou, 01/12, avec la maquette).
