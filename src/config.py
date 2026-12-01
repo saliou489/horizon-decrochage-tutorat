@@ -797,6 +797,11 @@ DECIMALE_CSV_EXPORT = ","
 ENCODAGE_CSV_EXPORT = "utf-8-sig"
 DECIMALES_CSV_EXPORT = 2
 NOM_FICHIER_EXPORT = "horizon_etudiants_a_risque_semaine{semaine}_seuil{seuil}.csv"
+# Recherche par identifiant (fiche étudiant) : statut renvoyé par tableau_de_bord.rechercher_etudiant.
+RECHERCHE_TROUVE = "trouvé"
+RECHERCHE_COHORTE_ENTRAINEMENT = "cohorte 2024"
+RECHERCHE_SORTI = "sorti"
+RECHERCHE_INCONNU = "inconnu"
 COLONNES_CSV_EXPORT = {
     "id_etudiant": "identifiant",
     "filiere": "filière",

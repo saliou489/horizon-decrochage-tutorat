@@ -230,6 +230,18 @@ def test_courbe_moyenne_filiere():
     assert tb.courbe_individuelle(donnees, "B")["survie_moyenne_filiere"].isna().all()
 
 
+def test_rechercher_etudiant_les_4_cas():
+    donnees = donnees_inventees()
+    assert tb.normaliser_identifiant(" c ") == "C"
+    statut, ligne = tb.rechercher_etudiant(donnees, " a", 8)  # 2025, T = 30
+    assert statut == config.RECHERCHE_TROUVE and ligne["id_etudiant"] == "A"
+    assert tb.rechercher_etudiant(donnees, "z", 8)[0] == config.RECHERCHE_COHORTE_ENTRAINEMENT  # cohorte 2024
+    statut, ligne = tb.rechercher_etudiant(donnees, "B", 8)  # 2025, T = 8 : plus suivi après la semaine 8
+    assert statut == config.RECHERCHE_SORTI and ligne["id_etudiant"] == "B"
+    assert tb.rechercher_etudiant(donnees, "B", 7)[0] == config.RECHERCHE_TROUVE
+    assert tb.rechercher_etudiant(donnees, "HZ00000", 8) == (config.RECHERCHE_INCONNU, None)
+
+
 def test_plus_a_risque():
     top = tb.plus_a_risque(table_filieres(), 3)
     assert top["id_etudiant"].tolist() == ["A", "B", "C"]  # B et C à égalité : par identifiant
@@ -307,6 +319,13 @@ def test_courbes_de_filiere_reelles(donnees_reelles):
         assert courbe.between(0, 1).all() and courbe.is_monotonic_decreasing, filiere
 
 
+def test_recherche_semaine_8_donnees_reelles(donnees_reelles):
+    semaine = config.SEMAINE_FICHES
+    assert tb.rechercher_etudiant(donnees_reelles, "hz26904", semaine)[0] == config.RECHERCHE_TROUVE
+    assert tb.rechercher_etudiant(donnees_reelles, "HZ15685", semaine)[0] == config.RECHERCHE_COHORTE_ENTRAINEMENT
+    assert tb.rechercher_etudiant(donnees_reelles, "HZ48273", semaine)[0] == config.RECHERCHE_SORTI
+
+
 def test_filtre_ne_change_aucun_risque(table_semaine_8):
     filtree = tb.filtrer_filieres(table_semaine_8, ["Informatique", "Droit"])
     assert len(filtree) == 616 + 363
@@ -350,6 +369,30 @@ def test_application_vue_ensemble_par_defaut_et_filtre(donnees_reelles):
     assert "Filières : Informatique" in [c.value for c in application.caption]
     application.sidebar.multiselect(key="filieres").set_value([]).run()  # vide = toutes
     assert [m.value for m in application.metric][0] == "2 177"
+
+
+def test_application_recherche_par_identifiant(donnees_reelles):
+    from streamlit.testing.v1 import AppTest
+
+    application = AppTest.from_file(str(config.RACINE / "app" / "app.py"), default_timeout=120)
+    application.run()
+    application.sidebar.radio(key="page").set_value("Fiche étudiant").run()
+    # Étudiant sous le seuil et hors du filtre : trouvé quand même, avec une remarque.
+    application.sidebar.multiselect(key="filieres").set_value(["Droit"]).run()
+    table = tb.ajouter_filiere(tb.table_a_risque(donnees_reelles, config.SEMAINE_FICHES), donnees_reelles["base"])
+    cible = table[(table["filiere"] == "Gestion") & (table["risque_cox_pct"] < 40)].iloc[0]
+    application.text_input(key="recherche").set_value(cible["id_etudiant"].lower()).run()
+    assert not application.exception
+    legendes = " ".join(c.value for c in application.caption)
+    assert "sous le seuil" in legendes and "n'est pas dans le filtre" in legendes
+    # Espace insécable avant « % », comme dans tout le tableau de bord.
+    assert application.metric[0].value == f"{cible['risque_cox_pct']:.1f} %".replace(".", ",")
+    for texte, debut in [("HZ15685", "HZ15685 appartient à la cohorte 2024"),
+                         ("HZ48273", "HZ48273 n'est plus suivi après la semaine 8"),
+                         ("HZ00000", "Identifiant inconnu.")]:
+        application.text_input(key="recherche").set_value(texte).run()
+        assert not application.exception
+        assert application.warning[0].value.startswith(debut)
 
 
 def test_fiche_etudiant_legende_tutorat_complete(donnees_reelles):

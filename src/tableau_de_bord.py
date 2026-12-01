@@ -271,6 +271,31 @@ def profil(donnees, id_etudiant):
     return {colonne: ligne[colonne] for colonne in config.COLONNES_PROFIL_TABLEAU}
 
 
+def normaliser_identifiant(texte):
+    """Identifiant saisi, sans espaces et en majuscules (« hz 26904 » -> « HZ26904 »)."""
+    return "".join(texte.split()).upper()
+
+
+def rechercher_etudiant(donnees, texte, semaine):
+    """Cherche un étudiant parmi toute la base, quels que soient le seuil et les filières.
+
+    Sortie : (statut, ligne de la base ou None). Statuts de config : RECHERCHE_TROUVE (cohorte
+    2025, encore suivi après `semaine`), RECHERCHE_COHORTE_ENTRAINEMENT (cohorte 2024, qui sert
+    à apprendre les modèles), RECHERCHE_SORTI (cohorte 2025, plus suivi après `semaine`),
+    RECHERCHE_INCONNU (identifiant absent de la base).
+    """
+    base = donnees["base"]
+    lignes = base[base[config.COLONNE_ID] == normaliser_identifiant(texte)]
+    if lignes.empty:
+        return config.RECHERCHE_INCONNU, None
+    ligne = lignes.iloc[0]
+    if int(ligne[config.VARIABLE_COHORTE]) != config.COHORTE_TEST:
+        return config.RECHERCHE_COHORTE_ENTRAINEMENT, ligne
+    if ligne["T"] <= semaine:
+        return config.RECHERCHE_SORTI, ligne
+    return config.RECHERCHE_TROUVE, ligne
+
+
 def semaines_recentes(semaine):
     """Les deux dernières semaines connues à la semaine `semaine` (la semaine 1 seule au début)."""
     return [1] if semaine == 1 else [semaine - 1, semaine]

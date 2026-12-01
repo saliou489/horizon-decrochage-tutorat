@@ -384,11 +384,49 @@ def afficher_fiche_llm(identifiant, semaine):
                f"{date:%d/%m/%Y à %H h %M}")
 
 
+def etudiant_recherche(semaine, seuil, filieres):
+    """Champ de recherche : la ligne de l'étudiant trouvé (table de la semaine), ou None.
+
+    La recherche porte sur toute la cohorte 2025 suivie, quels que soient le seuil et les
+    filières ; un message explique les autres cas.
+    """
+    texte = st.text_input("Rechercher un identifiant (ex. HZ26904)", key="recherche")
+    if not texte.strip():
+        return None
+    identifiant = tb.normaliser_identifiant(texte)
+    statut, _ = tb.rechercher_etudiant(donnees(), texte, semaine)
+    if statut == config.RECHERCHE_COHORTE_ENTRAINEMENT:
+        st.warning(f"{identifiant} appartient à la cohorte 2024, qui sert à apprendre les modèles : il n'est pas "
+                   "dans le tableau de bord.")
+        return None
+    if statut == config.RECHERCHE_SORTI:
+        st.warning(f"{identifiant} n'est plus suivi après la semaine {semaine} (décrochage, transfert ou fin de "
+                   "suivi plus tôt).")
+        return None
+    if statut == config.RECHERCHE_INCONNU:
+        st.warning("Identifiant inconnu.")
+        return None
+    table = table_semaine(semaine)
+    ligne = table[table["id_etudiant"] == identifiant].iloc[0]
+    remarques = []
+    if ligne["risque_cox_pct"] < seuil:
+        remarques.append(f"son risque est sous le seuil de {seuil} %")
+    if filieres and ligne["filiere"] not in filieres:
+        remarques.append(f"sa filière ({ligne['filiere']}) n'est pas dans le filtre")
+    if remarques:
+        st.caption(f"{identifiant} : " + " ; ".join(remarques) + ". Sa fiche est affichée quand même.")
+    return ligne
+
+
 def page_fiche(semaine, seuil, filieres):
     """Risques, profil, facteurs, activité, tutorat, courbe de survie et fiche LLM d'un étudiant."""
     st.title(PAGE_FICHE)
     rappel_filieres(filieres)
-    ligne = choisir_etudiant(semaine, seuil, filieres)
+    ligne = etudiant_recherche(semaine, seuil, filieres)
+    if ligne is None:
+        ligne = choisir_etudiant(semaine, seuil, filieres)
+    else:
+        st.caption("Effacer la recherche pour revenir à la liste des étudiants signalés.")
     identifiant = ligne["id_etudiant"]
     colonnes = st.columns(3)
     colonnes[0].metric("Risque Cox (d'ici la semaine 30)", pct(ligne["risque_cox_pct"]))
