@@ -206,6 +206,24 @@ def signales_par_filiere(table, seuil):
     return resultat.reset_index(drop=True)
 
 
+def export_csv(table):
+    """Octets d'un fichier CSV des lignes de `table`, lisible par Excel en français.
+
+    Colonnes de COLONNES_CSV_EXPORT seulement (ni genre ni région), séparateur « ; »,
+    virgule décimale, UTF-8 avec BOM ; un texte qui contient « ; » (les facteurs) est mis
+    entre guillemets par pandas, pour rester dans sa colonne.
+    """
+    export = table[list(config.COLONNES_CSV_EXPORT)].rename(columns=config.COLONNES_CSV_EXPORT)
+    texte = export.to_csv(sep=config.SEPARATEUR_CSV_EXPORT, decimal=config.DECIMALE_CSV_EXPORT, index=False,
+                          float_format=f"%.{config.DECIMALES_CSV_EXPORT}f", lineterminator="\n")
+    return texte.encode(config.ENCODAGE_CSV_EXPORT)
+
+
+def nom_fichier_export(semaine, seuil):
+    """Nom du fichier CSV exporté, avec la semaine L et le seuil."""
+    return config.NOM_FICHIER_EXPORT.format(semaine=semaine, seuil=seuil)
+
+
 def plus_a_risque(table, n=config.TAILLE_TOP_TABLEAU):
     """Les n étudiants au risque Cox le plus élevé (à égalité, par identifiant)."""
     triee = table.sort_values(["risque_cox_pct", "id_etudiant"], ascending=[False, True])

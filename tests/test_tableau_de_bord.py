@@ -7,6 +7,8 @@ l'outil de test de Streamlit (chaque page, semaines 8 et 4).
 Tâches couvertes : DB-01.
 """
 
+import io
+
 import numpy as np
 import pandas as pd
 import pytest
@@ -195,6 +197,25 @@ def test_signales_par_filiere():
     assert resultat["part"].tolist() == pytest.approx([200 / 3, 50.0])
 
 
+def test_export_csv():
+    table = table_filieres()
+    table["facteurs"] = ["âge ×2,1 ; emploi ×1,6", "", "distance ×1,5", "", ""]
+    table["fiche"] = ["validée", "", "", "", ""]
+    table["genre"] = "F"
+    table["region_origine"] = "Dakar"
+    octets = tb.export_csv(table.iloc[:3])
+    assert octets.startswith(b"\xef\xbb\xbf")  # BOM : Excel lit les accents
+    relu = pd.read_csv(io.BytesIO(octets), sep=";", decimal=",", encoding="utf-8-sig")
+    assert list(relu.columns) == list(config.COLONNES_CSV_EXPORT.values())
+    assert "genre" not in octets.decode("utf-8-sig") and "Dakar" not in octets.decode("utf-8-sig")
+    assert len(relu) == 3
+    assert relu["risque Cox (%)"].tolist() == pytest.approx([70.0, 45.0, 45.0])
+    assert relu["facteurs associés"].iloc[0] == "âge ×2,1 ; emploi ×1,6"  # reste dans sa colonne
+    premiere = octets.decode("utf-8-sig").splitlines()[1]
+    assert premiere.startswith("A;Droit;70,00;3,00;")  # « ; » et virgule décimale
+    assert tb.nom_fichier_export(8, 40) == "horizon_etudiants_a_risque_semaine8_seuil40.csv"
+
+
 def test_plus_a_risque():
     top = tb.plus_a_risque(table_filieres(), 3)
     assert top["id_etudiant"].tolist() == ["A", "B", "C"]  # B et C à égalité : par identifiant
@@ -256,6 +277,13 @@ def test_chiffres_de_reference_vue_ensemble(table_semaine_8):
     top = tb.plus_a_risque(table_semaine_8)
     assert len(top) == config.TAILLE_TOP_TABLEAU and top.iloc[0]["id_etudiant"] == "HZ26904"
     assert round(top.iloc[0]["risque_cox_pct"], 1) == 71.0
+
+
+def test_export_csv_semaine_8(table_semaine_8):
+    signales = tb.signales(table_semaine_8, config.SEUIL_DEFAUT_TABLEAU_PCT)
+    relu = pd.read_csv(io.BytesIO(tb.export_csv(signales)), sep=";", decimal=",", encoding="utf-8-sig")
+    assert len(relu) == 54 and relu["identifiant"].iloc[0] == "HZ26904"
+    assert list(relu.columns) == list(config.COLONNES_CSV_EXPORT.values())
 
 
 def test_filtre_ne_change_aucun_risque(table_semaine_8):

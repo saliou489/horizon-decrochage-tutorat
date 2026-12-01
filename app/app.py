@@ -257,6 +257,10 @@ def page_risque(semaine, seuil, filieres):
                      column_config={nom: st.column_config.TextColumn(nom, width=largeur, help=aide)
                                     for nom, (largeur, aide) in COLONNES_TABLE.items()})
         st.caption("Table triée par risque Cox décroissant.")
+        st.download_button("Télécharger la liste (CSV)", data=tb.export_csv(affichee),
+                           file_name=tb.nom_fichier_export(semaine, seuil), mime="text/csv", key="export_csv",
+                           help="Exactement les lignes affichées (seuil, case « toute la population », filières) ; "
+                                "séparateur « ; » et virgule décimale, pour Excel en français.")
     st.markdown(
         f"- **Risque Cox** : probabilité estimée de décrocher d'ici la semaine 30 pour un étudiant encore inscrit "
         f"après la semaine {semaine}, d'après son profil de rentrée.\n"
