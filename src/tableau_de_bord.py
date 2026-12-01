@@ -7,7 +7,7 @@ sa fiche LLM et le résumé de l'effet du tutorat. Aucun modèle n'est recalcul�
 LLM n'est jamais appelée (D-68) : les fonctions de src/llm.py sont seulement réutilisées,
 pour que les facteurs soient calculés exactement comme dans les fiches (D-66).
 
-Tâches couvertes : DB-01.
+Tâches couvertes : DB-01, DB-02.
 """
 
 import pandas as pd
@@ -142,6 +142,30 @@ def table_a_risque(donnees, semaine):
     })
     table = table.sort_values(["risque_cox_pct", "id_etudiant"], ascending=[False, True])
     return table.reset_index(drop=True)[COLONNES_TABLE]
+
+
+# ===========================================================================
+# 2 bis. Filtre par filière (DB-02, D-70)
+# ===========================================================================
+
+def ajouter_filiere(table, base):
+    """Table de la semaine avec une colonne « filiere » prise dans la base (une filière
+    manquante devient FILIERE_NON_RENSEIGNEE). L'ordre des lignes ne change pas."""
+    filieres = base.set_index(config.COLONNE_ID)["filiere"]
+    resultat = table.copy()
+    resultat["filiere"] = resultat["id_etudiant"].map(filieres).fillna(config.FILIERE_NON_RENSEIGNEE)
+    return resultat
+
+
+def filtrer_filieres(table, filieres):
+    """Lignes des filières choisies ; une sélection vide veut dire « toutes les filières ».
+
+    Le filtre choisit seulement les lignes affichées : le risque de chaque étudiant reste
+    celui du modèle.
+    """
+    if not filieres:
+        return table
+    return table[table["filiere"].isin(filieres)].reset_index(drop=True)
 
 
 # ===========================================================================

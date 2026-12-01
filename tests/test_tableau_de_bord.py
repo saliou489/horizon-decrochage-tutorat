@@ -140,6 +140,31 @@ def test_resume_effet_meme_sens():
 
 
 # ---------------------------------------------------------------------------
+# DB-02 : filtre par filière
+# ---------------------------------------------------------------------------
+
+def test_ajouter_filiere_et_non_renseignee():
+    base = donnees_inventees()["base"]
+    base.loc[base["id_etudiant"] == "D", "filiere"] = np.nan
+    table = pd.DataFrame({"id_etudiant": ["C", "D", "A"], "risque_cox_pct": [50.0, 25.0, 10.0]})
+    resultat = tb.ajouter_filiere(table, base)
+    assert resultat["id_etudiant"].tolist() == ["C", "D", "A"]  # ordre inchangé
+    assert resultat["filiere"].tolist() == ["Droit", config.FILIERE_NON_RENSEIGNEE, "Droit"]
+    assert "filiere" not in table.columns  # la table d'origine n'est pas modifiée
+
+
+def test_filtrer_filieres():
+    table = pd.DataFrame({"id_etudiant": ["C", "D", "A"], "risque_cox_pct": [50.0, 25.0, 10.0],
+                          "filiere": ["Droit", "Informatique", "Droit"]})
+    droit = tb.filtrer_filieres(table, ["Droit"])
+    assert droit["id_etudiant"].tolist() == ["C", "A"]
+    assert droit["risque_cox_pct"].tolist() == [50.0, 10.0]  # le filtre ne change aucun risque
+    assert tb.filtrer_filieres(table, []).equals(table)  # sélection vide = toutes
+    assert tb.filtrer_filieres(table, None).equals(table)
+    assert tb.filtrer_filieres(table, ["Gestion"]).empty
+
+
+# ---------------------------------------------------------------------------
 # Invariants sur les fichiers produits par run_all.py
 # ---------------------------------------------------------------------------
 

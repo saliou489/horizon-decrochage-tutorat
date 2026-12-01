@@ -5,7 +5,8 @@ généraux (graine, durée du suivi, seuil d'inactivité) et les valeurs attendu
 fichiers bruts telles que décrites dans data/raw/LISEZMOI.md.
 Aucun autre module ne doit contenir de chemin absolu ni de « nombre magique ».
 
-Tâches couvertes : GP-01 (configuration), DA-01 (valeurs attendues pour l'audit).
+Tâches couvertes : GP-01 (configuration), DA-01 (valeurs attendues pour l'audit), puis les
+paramètres des tâches suivantes, dont DB-01 et DB-02 (tableau de bord).
 """
 
 from pathlib import Path
@@ -775,3 +776,33 @@ LIBELLES_COURTS_FACTEURS = {
 }
 # Profil affiché d'un étudiant (D-68, point 3) : jamais le genre ni la région.
 COLONNES_PROFIL_TABLEAU = ["age", "note_bac", "distance_campus_km", "boursier", "emploi_parallele", "filiere"]
+
+# ---------------------------------------------------------------------------
+# Tableau de bord, évolutions après le rendu (DB-02, D-70)
+# ---------------------------------------------------------------------------
+
+# Nouvelle première page, ouverte par défaut.
+PAGE_VUE_ENSEMBLE = "Vue d'ensemble"
+# Filtre par filière : ordre fixe des choix dans la barre latérale (celui du nettoyage) ; une
+# filière manquante est affichée sous ce libellé. Le filtre choisit les lignes affichées, il ne
+# change aucun risque.
+ORDRE_FILIERES_TABLEAU = list(MODALITES[("etudiants", "filiere")])
+FILIERE_NON_RENSEIGNEE = "non renseignée"
+# Vue d'ensemble : taille du tableau des étudiants les plus à risque.
+TAILLE_TOP_TABLEAU = 10
+# Export CSV de la liste des étudiants à risque : format lu correctement par Excel en français
+# (séparateur « ; », virgule décimale, UTF-8 avec BOM pour les accents). Ni genre ni région.
+SEPARATEUR_CSV_EXPORT = ";"
+DECIMALE_CSV_EXPORT = ","
+ENCODAGE_CSV_EXPORT = "utf-8-sig"
+DECIMALES_CSV_EXPORT = 2
+NOM_FICHIER_EXPORT = "horizon_etudiants_a_risque_semaine{semaine}_seuil{seuil}.csv"
+COLONNES_CSV_EXPORT = {
+    "id_etudiant": "identifiant",
+    "filiere": "filière",
+    "risque_cox_pct": "risque Cox (%)",
+    "risque_semaine_suivante_pct": "risque de la semaine suivante (%)",
+    "facteurs": "facteurs associés",
+    "tutorat": "tutorat",
+    "fiche": "fiche LLM",
+}

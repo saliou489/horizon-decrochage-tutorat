@@ -7,7 +7,7 @@ facteurs, activité, courbe de survie, fiche LLM), l'effet estimé du tutorat et
 dans src/tableau_de_bord.py, qui relit les résultats de run_all.py (D-68).
 Lancement depuis la racine du dépôt : streamlit run app/app.py
 
-Tâches couvertes : DB-01.
+Tâches couvertes : DB-01, DB-02.
 """
 
 import sys
@@ -66,8 +66,13 @@ def donnees():
 
 @st.cache_data(show_spinner="Calcul de la table de la semaine…")
 def table_semaine(semaine):
-    """Table des étudiants suivis après `semaine` (une fois par semaine choisie)."""
-    return tb.table_a_risque(donnees(), semaine)
+    """Table des étudiants suivis après `semaine`, avec leur filière (une fois par semaine choisie)."""
+    return tb.ajouter_filiere(tb.table_a_risque(donnees(), semaine), donnees()["base"])
+
+
+def table_filtree(semaine, filieres):
+    """Table de la semaine réduite aux filières choisies (filtre d'affichage, DB-02)."""
+    return tb.filtrer_filieres(table_semaine(semaine), filieres)
 
 
 @st.cache_data(show_spinner=False)
@@ -105,7 +110,10 @@ def intervalle(bas, haut, decimales=1, facteur=1):
 # ===========================================================================
 
 def barre_laterale():
-    """Navigation, semaine L et seuil, partagés entre les pages. Sortie : (page, semaine, seuil)."""
+    """Navigation, semaine L, seuil et filières, partagés entre les pages.
+
+    Sortie : (page, semaine, seuil, filières choisies ; liste vide = toutes).
+    """
     st.sidebar.title("Horizon")
     st.sidebar.caption("Décrochage et tutorat — cohorte 2025")
     page = st.sidebar.radio("Page", PAGES, key="page")
@@ -115,9 +123,21 @@ def barre_laterale():
     seuil = st.sidebar.slider("Seuil de risque (%)", config.SEUIL_MIN_TABLEAU_PCT, config.SEUIL_MAX_TABLEAU_PCT,
                               config.SEUIL_DEFAUT_TABLEAU_PCT, key="seuil",
                               help="Un étudiant est signalé si son risque Cox atteint ce seuil.")
+    filieres = st.sidebar.multiselect("Filières", config.ORDRE_FILIERES_TABLEAU,
+                                      default=config.ORDRE_FILIERES_TABLEAU, key="filieres",
+                                      help="Filtre d'affichage : il choisit les étudiants montrés, sans changer "
+                                           "leur risque. Sans effet sur la page « Effet du tutorat ».")
+    if not filieres:
+        st.sidebar.info("Aucune filière choisie : toutes les filières sont affichées.")
     st.sidebar.divider()
     st.sidebar.caption("Données synthétiques ; identifiants pseudonymisés.")
-    return page, semaine, seuil
+    return page, semaine, seuil, list(filieres)
+
+
+def rappel_filieres(filieres):
+    """Sous le titre d'une page filtrée : les filières actives, si toutes ne sont pas choisies."""
+    if filieres and set(filieres) != set(config.ORDRE_FILIERES_TABLEAU):
+        st.caption("Filières : " + ", ".join(filieres))
 
 
 # ===========================================================================
@@ -137,10 +157,11 @@ def table_affichee(table):
     })
 
 
-def page_risque(semaine, seuil):
+def page_risque(semaine, seuil, filieres):
     """Chiffres clés, table des étudiants au-dessus du seuil, phrases d'explication."""
     st.title(PAGE_RISQUE)
-    table = table_semaine(semaine)
+    rappel_filieres(filieres)
+    table = table_filtree(semaine, filieres)
     signales = table[table["risque_cox_pct"] >= seuil]
     colonnes = st.columns(3)
     colonnes[0].metric(f"Encore suivis après la semaine {semaine}", entier(len(table)))
@@ -172,9 +193,10 @@ def page_risque(semaine, seuil):
 # Page 2 — Fiche étudiant
 # ===========================================================================
 
-def choisir_etudiant(semaine, seuil):
-    """Liste déroulante des étudiants signalés (toute la population si aucun) ; le plus à risque d'abord."""
-    table = table_semaine(semaine)
+def choisir_etudiant(semaine, seuil, filieres):
+    """Liste déroulante des étudiants signalés des filières choisies (toute la population filtrée si
+    aucun) ; le plus à risque d'abord."""
+    table = table_filtree(semaine, filieres)
     candidats = table[table["risque_cox_pct"] >= seuil]
     if candidats.empty:
         st.info(f"Aucun étudiant n'atteint {seuil} % : choix parmi toute la population suivie.")
@@ -272,10 +294,11 @@ def afficher_fiche_llm(identifiant, semaine):
                f"{date:%d/%m/%Y à %H h %M}")
 
 
-def page_fiche(semaine, seuil):
+def page_fiche(semaine, seuil, filieres):
     """Risques, profil, facteurs, activité, tutorat, courbe de survie et fiche LLM d'un étudiant."""
     st.title(PAGE_FICHE)
-    ligne = choisir_etudiant(semaine, seuil)
+    rappel_filieres(filieres)
+    ligne = choisir_etudiant(semaine, seuil, filieres)
     identifiant = ligne["id_etudiant"]
     colonnes = st.columns(3)
     colonnes[0].metric("Risque Cox (d'ici la semaine 30)", pct(ligne["risque_cox_pct"]))
@@ -358,6 +381,8 @@ def page_effet():
         f"{semaine} fait passer le risque de décrocher d'ici la semaine {config.N_SEMAINES} de **{pct(100 * sans)}** "
         f"à **{pct(100 * avec)}**, soit **{nombre(100 * diff[0])} points** (IC à 95 % de {nombre(100 * diff[1])} à "
         f"{nombre(100 * diff[2])}).")
+    st.info("Le filtre par filière ne s'applique pas ici : l'effet est estimé sur toute la promotion (photo de "
+            "la semaine 8).")
     st.caption("Estimation par pondération sur le score de propension (photo de la semaine 8), intervalle par "
                f"bootstrap de {entier(principale['tirages'])} tirages (CA-04, D-57, D-61).")
     rr, rmst, hr = m["rapport_risques"], m["difference_rmst"], m["hr"]
@@ -473,11 +498,11 @@ def page_a_propos():
 # ===========================================================================
 
 st.set_page_config(page_title="Horizon — décrochage et tutorat", layout="wide")
-page_choisie, semaine_choisie, seuil_choisi = barre_laterale()
+page_choisie, semaine_choisie, seuil_choisi, filieres_choisies = barre_laterale()
 if page_choisie == PAGE_RISQUE:
-    page_risque(semaine_choisie, seuil_choisi)
+    page_risque(semaine_choisie, seuil_choisi, filieres_choisies)
 elif page_choisie == PAGE_FICHE:
-    page_fiche(semaine_choisie, seuil_choisi)
+    page_fiche(semaine_choisie, seuil_choisi, filieres_choisies)
 elif page_choisie == PAGE_EFFET:
     page_effet()
 else:
