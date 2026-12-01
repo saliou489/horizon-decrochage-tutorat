@@ -338,6 +338,8 @@ def test_filtre_ne_change_aucun_risque(table_semaine_8):
 # ---------------------------------------------------------------------------
 
 PAGES = ["Étudiants à risque", "Fiche étudiant", "Effet du tutorat", "À propos"]
+# Titre affiché de chaque page : le nom de la page, sauf pour l'effet, posé en question (C21).
+TITRES = {page: page for page in PAGES} | {"Effet du tutorat": config.TITRE_PAGE_EFFET}
 
 
 @pytest.mark.parametrize("semaine", [config.SEMAINE_FICHES, 4])
@@ -351,7 +353,7 @@ def test_application_chaque_page(donnees_reelles, semaine):
     for page in PAGES:
         application.sidebar.radio(key="page").set_value(page).run()
         assert not application.exception, (page, semaine, application.exception)
-        assert application.title[0].value == page
+        assert application.title[0].value == TITRES[page]
 
 
 def test_application_vue_ensemble_par_defaut_et_filtre(donnees_reelles):
@@ -362,11 +364,12 @@ def test_application_vue_ensemble_par_defaut_et_filtre(donnees_reelles):
     assert not application.exception
     assert application.title[0].value == config.PAGE_VUE_ENSEMBLE  # première page, ouverte par défaut
     valeurs = [m.value for m in application.metric]
-    assert valeurs[0] == "2 177" and valeurs[1].startswith("54 (") and valeurs[3] == "37"
+    assert valeurs[0] == "2 177" and valeurs[1] == "54" and valeurs[3] == "37"
+    assert "2,5\u00a0% des suivis" in [c.value for c in application.caption]
     application.sidebar.multiselect(key="filieres").set_value(["Informatique"]).run()
     assert not application.exception
     assert [m.value for m in application.metric][0] == "616"
-    assert "Filières : Informatique" in [c.value for c in application.caption]
+    assert any("filières : Informatique" in c.value for c in application.caption)
     application.sidebar.multiselect(key="filieres").set_value([]).run()  # vide = toutes
     assert [m.value for m in application.metric][0] == "2 177"
 
@@ -380,9 +383,9 @@ def test_application_les_5_pages_par_defaut(donnees_reelles):
     for page in [config.PAGE_VUE_ENSEMBLE] + PAGES:
         application.sidebar.radio(key="page").set_value(page).run()
         assert not application.exception, page
-        assert application.title[0].value == page
+        assert application.title[0].value == TITRES.get(page, page)
     application.sidebar.radio(key="page").set_value("Effet du tutorat").run()
-    assert "Le filtre par filière ne s'applique pas ici" in " ".join(i.value for i in application.info)
+    assert "Le filtre par filière ne s'applique pas ici" in " ".join(c.value for c in application.caption)
 
 
 def test_application_recherche_par_identifiant(donnees_reelles):
@@ -424,5 +427,84 @@ def test_fiche_etudiant_legende_tutorat_complete(donnees_reelles):
         application.selectbox(key=f"etudiant_{semaine}_{seuil}").set_value(ligne["id_etudiant"]).run()
         assert not application.exception
         legendes = [c.value for c in application.caption]
-        assert f"Tutorat : {ligne['tutorat']}." in legendes
+        if ligne["tutorat"] == prefixe:
+            assert f"Tutorat : {ligne['tutorat']}." not in legendes  # pas de ligne en double
+        else:
+            assert f"Tutorat : {ligne['tutorat']}." in legendes
         assert application.metric[2].value == prefixe
+
+
+# ---------------------------------------------------------------------------
+# DB-03 : design, page de l'effet en deux niveaux, vagues de risque
+# ---------------------------------------------------------------------------
+
+def test_vagues_de_risque_petit_exemple():
+    donnees = donnees_inventees()
+    # Scores à la semaine 9 seulement : A 1 %, C 3 %, D 2 % (B est sorti en semaine 8).
+    vagues = tb.vagues_de_risque(donnees)
+    assert vagues["semaine"].tolist() == list(range(2, config.N_SEMAINES + 1))
+    assert vagues.set_index("semaine").loc[9, "risque_moyen_pct"] == pytest.approx(2.0)
+    droit = tb.vagues_de_risque(donnees, ["Droit"]).set_index("semaine")  # A et C
+    assert droit.loc[9, "risque_moyen_pct"] == pytest.approx(2.0)
+    informatique = tb.vagues_de_risque(donnees, ["Informatique"]).set_index("semaine")  # D seul
+    assert informatique.loc[9, "risque_moyen_pct"] == pytest.approx(2.0)
+    gestion = tb.vagues_de_risque(donnees, ["Gestion"]).set_index("semaine")  # B, plus suivi après 8
+    assert np.isnan(gestion.loc[9, "risque_moyen_pct"])
+    assert tb.pic_vagues(pd.DataFrame({"semaine": [2, 3, 4], "risque_moyen_pct": [1.0, 2.5, 0.5]})) == (3, 2.5)
+
+
+def test_nombre_a_tutorer_et_reponse():
+    assert tb.nombre_a_tutorer(-0.069459) == 14
+    assert tb.nombre_a_tutorer(0.04) == 25
+    assert tb.nombre_a_tutorer(0) is None
+    assert tb.reponse_effet(-0.096, -0.040) == config.REPONSE_EFFET_OUI
+    assert tb.reponse_effet(-0.05, 0.01) == config.REPONSE_EFFET_PRUDENTE
+    assert tb.reponse_effet(0.01, 0.05) == config.REPONSE_EFFET_PRUDENTE
+
+
+def test_etiquette_tutorat():
+    assert tb.etiquette_tutorat("en cours depuis la semaine 5") == ("en cours · semaine 5", "bleu")
+    assert tb.etiquette_tutorat("aucun") == ("aucun", "neutre")
+    assert tb.etiquette_tutorat("signalé, semaine de début inconnue")[1] == "neutre"
+
+
+def test_resume_fiabilite_petit_exemple():
+    effet = pd.DataFrame({"mesure": ["difference_risque", "hr", "e_value"], "estimation": [-0.07, 0.6, 2.4],
+                          "ic_bas": [-0.1, 0.5, None], "ic_haut": [-0.04, 0.76, None]})
+    lignes = {c: [0] * 3 for c in tb.COLONNES_VARIANTES}
+    lignes["analyse"] = ["analyse principale", "variante 1", "variante 2"]
+    lignes["difference_risque"] = [-0.07, -0.05, -0.071]
+    lignes["smd_max"], lignes["critere_atteint"] = [0.06, 0.12, 0.05], [True, False, True]
+    hr = pd.DataFrame({"variable": ["age", config.VARIABLE_HR_EMPLOI], "HR": [1.1, 1.7]})
+    fiabilite = tb.resume_fiabilite({"effet": effet, "sensibilite": pd.DataFrame(lignes), "hr": hr})
+    assert fiabilite["smd_max"] == pytest.approx(0.06) and fiabilite["critere_atteint"]
+    assert fiabilite["nb_variantes"] == 2 and fiabilite["meme_sens"]
+    assert fiabilite["variante_min"] == pytest.approx(-5.0) and fiabilite["variante_max"] == pytest.approx(-7.1)
+    assert fiabilite["e_value"] == pytest.approx(2.4) and fiabilite["hr_emploi"] == pytest.approx(1.7)
+
+
+def test_vagues_et_effet_donnees_reelles(donnees_reelles):
+    vagues = tb.vagues_de_risque(donnees_reelles).set_index("semaine")["risque_moyen_pct"].round(2)
+    assert (vagues.loc[6], vagues.loc[9], vagues.loc[16], vagues.loc[30]) == (2.49, 1.10, 2.75, 0.27)
+    semaine_pic, risque_pic = tb.pic_vagues(tb.vagues_de_risque(donnees_reelles))
+    assert semaine_pic == 16 and round(risque_pic, 2) == 2.75
+    assert tb.semaines_critiques(donnees_reelles["base"]) == [4, 5, 6, 7, 15, 16]
+    diff = tb.resume_effet(donnees_reelles)["mesures"]["difference_risque"]
+    assert tb.nombre_a_tutorer(diff[0]) == 14
+    assert tb.reponse_effet(diff[1], diff[2]) == config.REPONSE_EFFET_OUI
+    fiabilite = tb.resume_fiabilite(donnees_reelles)
+    assert round(fiabilite["smd_max"], 3) == 0.060 and fiabilite["nb_variantes"] == 6 and fiabilite["meme_sens"]
+    assert (round(fiabilite["variante_min"], 1), round(fiabilite["variante_max"], 1)) == (-4.7, -7.1)
+    assert round(fiabilite["e_value"], 2) == 2.44 and round(fiabilite["hr_emploi"], 2) == 1.72
+
+
+def test_application_effet_deux_niveaux(donnees_reelles):
+    from streamlit.testing.v1 import AppTest
+
+    application = AppTest.from_file(str(config.RACINE / "app" / "app.py"), default_timeout=120)
+    application.run()
+    application.sidebar.radio(key="page").set_value("Effet du tutorat").run()
+    assert not application.exception
+    assert application.title[0].value == config.TITRE_PAGE_EFFET
+    assert [volet.label for volet in application.expander] == ["Détails techniques"]
+    assert len(application.expander[0].metric) == 4  # les 4 mesures techniques, rangées dans le volet

@@ -7,12 +7,12 @@ sa fiche LLM et le résumé de l'effet du tutorat. Aucun modèle n'est recalcul�
 LLM n'est jamais appelée (D-68) : les fonctions de src/llm.py sont seulement réutilisées,
 pour que les facteurs soient calculés exactement comme dans les fiches (D-66).
 
-Tâches couvertes : DB-01, DB-02.
+Tâches couvertes : DB-01, DB-02, DB-03.
 """
 
 import pandas as pd
 
-from src import config, eda, llm
+from src import config, eda, llm, survie
 
 # Fichiers de data/processed/resultats/ relus par le tableau de bord (clé -> nom du fichier).
 FICHIERS_RESULTATS = {
@@ -224,6 +224,18 @@ def nom_fichier_export(semaine, seuil):
     return config.NOM_FICHIER_EXPORT.format(semaine=semaine, seuil=seuil)
 
 
+def etiquette_tutorat(texte):
+    """Étiquette courte du tutorat pour un tableau (DB-03) -> (texte, ton).
+
+    « en cours depuis la semaine 5 » -> (« en cours · semaine 5 », "bleu") ; tout autre
+    statut (« aucun », « signalé… ») -> (le texte, "neutre").
+    """
+    debut = "en cours depuis la semaine "
+    if texte.startswith(debut):
+        return f"en cours · semaine {texte[len(debut):]}", "bleu"
+    return texte, "neutre"
+
+
 def plus_a_risque(table, n=config.TAILLE_TOP_TABLEAU):
     """Les n étudiants au risque Cox le plus élevé (à égalité, par identifiant)."""
     triee = table.sort_values(["risque_cox_pct", "id_etudiant"], ascending=[False, True])
@@ -341,3 +353,82 @@ def resume_effet(donnees):
     signe_principal = mesures["difference_risque"][0] < 0
     meme_sens = bool(((variantes["difference_risque"] < 0) == signe_principal).all())
     return {"mesures": mesures, "variantes": variantes, "meme_sens": meme_sens}
+
+
+def nombre_a_tutorer(difference_risque):
+    """Nombre d'étudiants à tutorer pour éviter un décrochage : arrondi de 1 / |différence de
+    risque| (différence en proportion, par exemple −0,069) ; None si la différence est nulle."""
+    if difference_risque == 0:
+        return None
+    return round(1 / abs(difference_risque))
+
+
+def reponse_effet(ic_bas, ic_haut):
+    """Petite ligne de réponse de la page de l'effet, tirée de l'IC à 95 % de la différence de
+    risque : « oui » seulement si tout l'intervalle est sous 0 (baisse du risque)."""
+    if ic_haut < 0:
+        return config.REPONSE_EFFET_OUI
+    return config.REPONSE_EFFET_PRUDENTE
+
+
+def resume_fiabilite(donnees):
+    """Chiffres de la carte « Est-ce fiable ? » (DB-03), tous lus dans les résultats.
+
+    Sortie : dictionnaire (smd_max et critere_atteint de l'analyse principale ; nb_variantes,
+    variante_min et variante_max en points, meme_sens ; e_value ; hr_emploi du Cox 2024).
+    """
+    sensibilite = donnees["sensibilite"].set_index("analyse")
+    principale = sensibilite.loc["analyse principale"]
+    resume = resume_effet(donnees)
+    differences = 100 * resume["variantes"]["difference_risque"].dropna()
+    hr = donnees["hr"].set_index("variable")["HR"]
+    return {
+        "smd_max": float(principale["smd_max"]),
+        "critere_atteint": bool(principale["critere_atteint"]),
+        "nb_variantes": len(differences),
+        # Bornes de l'éventail des variantes : la plus faible baisse, puis la plus forte.
+        "variante_min": float(differences.max()),
+        "variante_max": float(differences.min()),
+        "meme_sens": resume["meme_sens"],
+        "e_value": float(resume["mesures"]["e_value"][0]),
+        "hr_emploi": float(hr.loc[config.VARIABLE_HR_EMPLOI]),
+    }
+
+
+# ===========================================================================
+# 5. Vagues de risque au fil de l'année (DB-03, D-72)
+# ===========================================================================
+
+def semaines_critiques(base):
+    """Semaines critiques de la règle D-47 sur tous les étudiants : risque de la semaine d'au
+    moins 1,5 fois le risque moyen (même calcul que le notebook 03 et le rapport)."""
+    table, risque_moyen = survie.risque_hebdomadaire(base)
+    marquee = survie.marquer_semaines_critiques(table, risque_moyen)
+    return marquee.loc[marquee["critique"], "semaine"].astype(int).tolist()
+
+
+def vagues_de_risque(donnees, filieres=None):
+    """Pour chaque semaine prédite L + 1 (de 2 à 30) : moyenne, en %, du risque de décrocher la
+    semaine suivante (gradient boosting) des étudiants de 2025 encore suivis après la semaine L,
+    dans les filières choisies (liste vide ou None = toutes).
+
+    On ne trace pas le nombre de signalés, qui baisse mécaniquement au fil de l'année (D-72).
+    Sortie : DataFrame (semaine, risque_moyen_pct).
+    """
+    base = donnees["base"]
+    if filieres:
+        base = base[base["filiere"].fillna(config.FILIERE_NON_RENSEIGNEE).isin(filieres)]
+    scores = donnees["scores_hebdomadaires"]
+    lignes = []
+    for semaine in range(config.SEMAINE_MIN_TABLEAU, config.SEMAINE_MAX_TABLEAU + 1):
+        ids = llm.population_suivie(base, semaine)[config.COLONNE_ID]
+        risques = scores.loc[(scores["semaine"] == semaine + 1) & scores[config.COLONNE_ID].isin(ids),
+                             "risque_hebdomadaire"]
+        lignes.append({"semaine": semaine + 1, "risque_moyen_pct": 100 * risques.mean()})
+    return pd.DataFrame(lignes)
+
+
+def pic_vagues(vagues):
+    """Semaine prédite et risque moyen (en %) du pic des vagues de risque."""
+    ligne = vagues.loc[vagues["risque_moyen_pct"].idxmax()]
+    return int(ligne["semaine"]), float(ligne["risque_moyen_pct"])
