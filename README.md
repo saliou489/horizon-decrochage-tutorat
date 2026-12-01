@@ -104,6 +104,11 @@ La version rendue et notée est l'étiquette Git [`rendu-final`](https://github.
 
 Le tableau de bord compte désormais **5 pages** : Vue d'ensemble, Étudiants à risque, Fiche étudiant, Effet du tutorat, À propos.
 
+Le deuxième lot (DB-03, décisions D-71 et D-72) ajoute :
+1. un **nouveau design**, repris du support de soutenance : bleu nuit, fond crème, bleu pour les éléments principaux et orange pour les alertes (paire lisible par les daltoniens, toujours doublée d'un style de trait ou d'une étiquette), polices Space Grotesk et Inter, thème dans `.streamlit/config.toml`, menu avec icônes, cartes de chiffres clés, barre de risque et étiquette de tutorat dans le tableau des plus à risque, badge « Données synthétiques » ;
+2. des **vagues de risque au fil de l'année** sur la vue d'ensemble : pour chaque semaine, le risque moyen de décrocher la semaine suivante des étudiants encore suivis, avec les semaines critiques surlignées (pic de 2,75 % en semaine 16). Le nombre de signalés n'est pas tracé : il baisse mécaniquement au fil de l'année ;
+3. une page **Effet du tutorat en deux niveaux** : en haut, la réponse pour tous (−6,9 points, environ 14 étudiants à tutorer pour éviter un décrochage, courbes pondérées, « Est-ce fiable ? », « Que faire ? ») ; dans un volet « Détails techniques », toutes les mesures, les variantes et les hypothèses.
+
 ## Limites connues
 
 - Seules les dépendances directes sont figées dans `requirements.txt` ; leurs dépendances indirectes ne le sont pas (décision D-44 : un verrouillage complet fait sous Windows ne s'installerait pas sous Linux).
